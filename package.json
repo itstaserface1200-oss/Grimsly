@@ -1,0 +1,19 @@
+{
+  "name": "grimsly-android",
+  "private": true,
+  "version": "2.0.0",
+  "description": "Grimsly mobile beat studio \u2014 personal Android APK build",
+  "scripts": {
+    "verify": "node scripts/verify-web.mjs",
+    "android:init": "npx cap add android",
+    "android:sync": "npx cap sync android && node scripts/prepare-android.mjs",
+    "android:debug": "cd android && ./gradlew assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/core": "8.5.2",
+    "@capacitor/android": "8.5.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.5.2"
+  }
+}

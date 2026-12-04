@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover" name="viewport"/>
+<meta content="#141d22" name="theme-color"/>
+<meta content="Grimsly music production studio" name="description"/>
+<link href="manifest.webmanifest" rel="manifest"/>
+<link href="icons/icon.svg" rel="icon" type="image/svg+xml"/>
+<link href="style.css" rel="stylesheet"/>
+<title>Grimsly — Pocket Music Studio</title>
+</head>
+<body>
+<div id="app">
+<header class="topbar">
+<div class="brand"><div class="brandicon">G<span>✦</span></div><div><strong>GRIMSLY</strong><small>v2.0</small></div></div>
+<div class="header-actions"><button class="iconbutton new-track-action" id="newTrackBtn" type="button" title="Start a new blank project">＋ NEW TRACK</button><button class="iconbutton" id="saveBtn" title="Save project">▣ SAVE</button></div>
+</header>
+<div class="transport">
+<button aria-label="Play or stop" class="playbutton" id="playBtn">▶</button>
+<div class="tempo"><label for="bpm">BPM</label><input id="bpm" max="200" min="60" step="1" type="number" value="174"/></div>
+<div class="transportInfo"><strong id="positionDisplay">01 : 01</strong><small id="status">READY</small></div>
+<button class="mini" id="metronomeBtn">CLICK OFF</button>
+<button class="mini primary" id="exportBtn">EXPORT WAV</button>
+</div>
+<nav aria-label="Studio sections" class="tabs">
+<button class="tab" data-page="song"><span>▤</span>Song</button>
+<button class="tab" data-page="drums"><span>▦</span>Drums</button>
+<button class="tab active" data-page="piano"><span>♬</span>Piano roll</button>
+<button class="tab" data-page="bass"><span>◉</span>Bass lab</button>
+<button class="tab" data-page="samples"><span>≋</span>Sampler</button>
+<button class="tab" data-page="mixer"><span>☷</span>Mixer</button>
+</nav>
+<main>
+<section class="page" id="page-song">
+<div class="sectionhead"><div><h1>Song arranger</h1></div></div>
+<div class="panel track-create-bar"><div><h3>INSTRUMENT CHANNELS <span class="tag" id="trackCount">5 TRACKS</span></h3></div><div class="controls compact"><button class="primary" id="addTrack">＋ ADD TRACK</button><button id="trackEdit">⚙ TRACK SETTINGS</button></div></div>
+<div class="panel file-vault-panel"><div class="file-vault-heading"><div><h3>SONG FILES &amp; TRACK LIBRARY </h3></div></div>
+<div class="file-vault-section"><strong>INSTRUMENT TRACKS</strong><div class="controls compact"><button class="primary" id="trackSaveLibrary">▣ SAVE ACTIVE TRACK</button><button id="trackLibraryOpen">▤ PICK SAVED TRACK</button><button id="trackSaveFile">⤓ SAVE TRACK FILE</button><label class="filebtn">＋ LOAD TRACK FILE<input accept=".grimslytrack,.rifttrack,application/json" id="trackFileOpen" type="file"/></label></div></div>
+<div class="file-vault-section"><strong>COMPLETE SONG</strong><div class="controls compact"><label>Song title <input id="songFileName" maxlength="64" placeholder="My new beat"/></label><button class="primary" id="songSaveLibrary">▣ SAVE SONG</button><button id="songLibraryOpen">▤ PICK SAVED SONG</button><button id="songSaveFile">⤓ SAVE SONG FILE</button><label class="filebtn">＋ LOAD SONG FILE<input accept=".grimslyproject,.riftproject,application/json" id="songFileOpen" type="file"/></label></div></div>
+</div>
+<div class="panel song-mode-panel"><div class="controls compact">
+<button aria-pressed="true" class="song-mode-button active" data-song-mode="loop">⟳ 2-BAR LOOP</button><button aria-pressed="false" class="song-mode-button" data-song-mode="song">▶ PLAY FULL SONG</button>
+<label>Song length <select id="songBars"><option value="8">8 bars</option><option value="16">16 bars</option><option selected="" value="32">32 bars</option><option value="64">64 bars</option><option value="128">128 bars</option></select></label>
+<label>Phrase size <select id="clipBars"><option value="1">1 bar</option><option selected="" value="2">2 bars</option><option value="4">4 bars</option><option value="8">8 bars</option><option value="16">16 bars</option></select></label>
+</div></div>
+<div class="panel song-tool-panel">
+<div aria-label="Song arranger tools" class="edit-tools" role="group"><button aria-pressed="true" class="tool-button active" data-song-tool="draw" type="button">✎ ADD CLIP</button><button aria-pressed="false" class="tool-button" data-song-tool="select" type="button">▧ SELECT</button><button aria-pressed="false" class="tool-button" data-song-tool="erase" type="button">⌫ ERASE</button><button aria-pressed="false" class="tool-button" data-song-tool="loop" type="button">▧ LOOP SELECT</button><button id="songCopy">COPY</button><button aria-pressed="false" class="tool-button" id="songPaste">PASTE</button><button id="songDuplicate">DUPLICATE</button><button class="ghost" id="songDelete">DELETE</button></div>
+<p aria-live="polite" class="edit-selection-info" id="songSelectionInfo">No clip selected</p><div class="song-loop-controls"><button aria-pressed="false" id="songLoopToggle" type="button">⟳ LOOP HIGHLIGHT</button><button class="ghost" id="songLoopClear" type="button">CLEAR LOOP</button><strong aria-live="polite" id="songPlayRange">AUTO: bars 1–8</strong></div>
+</div>
+<div class="panel song-arrange-panel"><div class="song-grid-heading"><h3>Arrangement timeline</h3><span class="tag" id="songBarCount">32 BARS</span></div><div class="song-scroll" id="songScroll"><div aria-label="Multitrack song arrangement timeline" class="song-grid" id="songGrid"></div></div></div>
+<div class="panel"><h3>Edit and build phrases</h3><div class="controls compact"><button id="songLoadClip">OPEN CLIP IN EDITOR</button><button class="primary" id="songUpdateClip">UPDATE SELECTED CLIP</button><button id="songStarter">MAKE STARTER ARRANGEMENT</button><button class="ghost" id="songClear">CLEAR SONG</button></div></div>
+<div class="panel"><h3>Song sections</h3><div class="controls compact"><label>Starts at bar <input id="sectionBar" max="128" min="1" type="number" value="1"/></label><label>Section <select id="sectionName"><option value="INTRO">Intro</option><option value="VERSE">Verse</option><option value="BUILD">Build</option><option value="DROP">Drop</option><option value="BREAKDOWN">Breakdown</option><option value="CHORUS">Chorus</option><option value="OUTRO">Outro</option></select></label><button id="songAddSection">SET SECTION MARKER</button><button class="ghost" id="songRemoveSection">REMOVE MARKER AT BAR</button></div></div>
+</section>
+<section class="page" id="page-drums">
+<div class="sectionhead"><div><h1>Break sequencer</h1></div></div>
+
+<div class="panel controls compact">
+<label>Snap <select id="drumSnap"><option value="0.25">1/16</option><option value="0.125">1/32</option><option value="0.0625">1/64</option><option value="0">FREE</option></select></label>
+<label>Swing <input id="swing" max="70" min="0" type="range" value="12"><output id="swingVal">12%</output></input></label>
+<button id="randomDrums">NEW GROOVE</button><button class="ghost" id="clearDrums">CLEAR</button>
+</div>
+<div aria-label="Drum editor tools" class="panel editor-toolbar">
+<div aria-label="Drum editing mode" class="edit-tools" role="group">
+<button aria-pressed="true" class="tool-button active" data-drum-tool="draw" type="button">✎ DRAW</button>
+<button aria-pressed="false" class="tool-button" data-drum-tool="select" type="button">▧ SELECT</button>
+<button aria-pressed="false" class="tool-button" data-drum-tool="erase" type="button">⌫ ERASE</button>
+<button id="drumCopy" type="button">COPY</button>
+<button aria-pressed="false" class="tool-button" id="drumPaste" type="button">PASTE</button>
+<button class="ghost" id="drumDeleteSelection" type="button">DELETE SELECTED</button>
+</div>
+<div aria-live="polite" class="edit-selection-info" id="drumSelectionInfo">No hits selected</div>
+</div>
+<div class="panel kit-builder-panel"><div class="song-grid-heading"><h3>24-Lane Drum Kit Builder</h3><span class="tag" id="kitCurrentTrack">24 PADS</span></div><div class="controls compact" style="margin:7px 0"><button id="autoFillKit" type="button">AUTO MAP SAMPLE BANK</button><button id="kitToPiano" class="primary" type="button">EDIT IN PIANO ROLL</button></div><div class="kit-pad-grid" id="drumKitLanes"></div></div><div class="panel timeline-panel"><div class="timeline-holder"><div class="timeline" id="drumTimeline"></div></div></div>
+<div class="two-col"><div class="panel"><h3>Rhythm tools</h3><div class="control-grid"><label>Selected hit velocity <input id="drumVel" max="127" min="10" type="range" value="105"><output id="drumVelOut">105</output></input></label><label>Microtiming <input id="drumMicro" max="90" min="-90" type="range" value="0"><output id="drumMicroOut">0 ms</output></input></label></div></div><div class="panel"><h3>Classic-inspired kits</h3><button id="classicKit">RESET SYNTH KIT</button></div></div>
+</section>
+<section class="page active" id="page-piano">
+<div class="sectionhead"><div><h1>Piano roll</h1></div></div>
+<details class="panel beatgen" id="beatGenerator"><summary>✦ GENERATE BEAT / INSTRUMENT</summary>
+<div class="generator-heading"><div><h2>GRIMSLY GENERATOR</h2></div></div>
+<div class="controls compact"><label>GENERATE <select id="generationType"><option value="auto">AUTO</option><option value="drums">DRUM KIT + BEAT</option><option value="bass">BASS SYNTH</option><option value="synth">SYNTH</option><option value="orchestra">ORCHESTRA</option></select></label></div>
+<label class="prompt-label" for="groovePrompt">DESCRIBE SOUND / BEAT</label>
+<textarea id="groovePrompt" placeholder="Dark 174 BPM jungle drums / nasty distorted Reese bass / icy glass plucks" rows="2" spellcheck="true">174 BPM dark DnB, ghost snares, rolling hats, fill</textarea>
+<div class="prompt-examples"><button data-groove="Nasty distorted neuro bass, detuned screaming saws, metallic FM grit, lowpass movement" type="button">NEURO BASS</button><button data-groove="Deep rumbling 808 sub bass, smooth glide, long tail and clean low end" type="button">808 SUB</button><button data-groove="Airy cinematic string ensemble, wide, slow swelling attack" type="button">STRINGS</button><button data-groove="174 BPM dark drum and bass, punchy syncopated kicks, rolling hats, ghost snares and a snare fill at the end" type="button">DARK DNB</button><button data-groove="92 BPM dusty boom bap, loose swing, heavy snare, laid-back hats" type="button">BOOM BAP</button><button data-groove="172 BPM hectic jungle breakbeat, ghost notes, intricate rapid hats, long fill at the end" type="button">JUNGLE</button><button data-groove="140 BPM trap, heavy kicks, half-time snare, triplet hi-hat rolls" type="button">TRAP</button></div>
+<div class="controls compact"><label>Sound source <select id="grooveSource"><option value="synth">Built-in drum kit</option><option value="bank">Imported one-shot bank (auto-match)</option><option value="slices">Selected sliced break (piano roll)</option></select></label><label class="checkrow"><input checked="" id="grooveTempo" type="checkbox"/> Set BPM from prompt</label><label class="checkrow"><input id="lockKick" type="checkbox"/> Keep my kicks</label><label class="checkrow"><input id="lockSnare" type="checkbox"/> Keep my snares</label><label class="checkrow"><input id="lockHats" type="checkbox"/> Keep my hats/claps</label></div>
+<div class="controls compact"><button class="primary" id="generateGroove">✦ GENERATE TO PIANO ROLL</button><button id="remixGroove">↻ VARIATION</button><button id="previewGroove">▶ PLAY RESULT</button></div>
+<div aria-live="polite" class="generator-result" id="grooveResult"></div>
+
+</details>
+<div class="panel controls">
+<label>TRACK / INSTRUMENT <select id="pianoTrack"><option value="bass">Bass</option><option value="lead">Synth lead</option><option value="pad">Synth pad</option><option value="slices">SLICED SAMPLES</option></select></label>
+<button id="pianoPadAssign" hidden type="button">＋ ASSIGN SAMPLE</button>
+<label>Snap <select id="pianoSnap"><option value="0.25">1/16</option><option value="0.125">1/32</option><option value="0">FREE</option></select></label>
+<label>Note <select id="noteLength"><option value="0.25">1/16</option><option value="0.5">1/8</option><option selected="" value="1">1/4</option><option value="2">1/2</option><option value="4">1 BAR</option></select></label>
+</div>
+<div class="panel controls compact">
+<label>Chord root <select id="chordRoot"></select></label>
+<label>Type <select id="chordType"><option value="minor">Minor</option><option value="major">Major</option><option value="min7">Minor 7</option><option value="maj7">Major 7</option><option value="dom7">Dominant 7</option><option value="sus2">Sus2</option><option value="sus4">Sus4</option></select></label>
+<button class="primary" id="stampChord">STAMP CHORD</button><button class="ghost" id="clearPiano">CLEAR TRACK</button>
+</div>
+<div aria-label="Piano roll editor tools" class="panel editor-toolbar">
+<div aria-label="Piano roll editing mode" class="edit-tools" role="group">
+<button aria-pressed="true" class="tool-button active" data-piano-tool="draw" type="button">✎ DRAW</button>
+<button aria-pressed="false" class="tool-button" data-piano-tool="select" type="button">▧ SELECT</button>
+<button aria-pressed="false" class="tool-button" data-piano-tool="erase" type="button">⌫ ERASE</button>
+<button id="pianoCopy" type="button">COPY</button>
+<button aria-pressed="false" class="tool-button" id="pianoPaste" type="button">PASTE</button>
+<button class="ghost" id="pianoDeleteSelection" type="button">DELETE SELECTED</button>
+</div>
+<div aria-live="polite" class="edit-selection-info" id="pianoSelectionInfo">No notes selected</div>
+</div>
+<div class="panel piano-panel">
+<div class="roll-zoom-controls" aria-label="Piano roll zoom controls"><button id="rollZoomOut" type="button" aria-label="Zoom out piano roll">−</button><output id="rollZoomLevel" aria-live="polite">100%</output><button id="rollZoomIn" type="button" aria-label="Zoom in piano roll">＋</button><button id="rollZoomFit" type="button">FIT</button></div>
+<div class="roll-scroller" id="rollScroller"><div class="piano-roll" id="pianoRoll"></div></div></div>
+<div class="panel controls compact"><label>Velocity <input id="noteVelocity" max="127" min="1" type="range" value="100"><output id="noteVelOut">100</output></input></label><button id="transposeDown">− OCT</button><button id="transposeUp">+ OCT</button></div>
+</section>
+<section class="page" id="page-bass">
+<div class="sectionhead"><div><h1>Sub pressure lab</h1></div></div>
+<div class="panel"><div class="presetrow"><label>Preset <select id="bassPreset"><option value="reese">DARK REESE</option><option value="808">808 SUB GLIDE</option><option value="neuro">NEURO TEAR</option><option value="wobble">HALFTIME WOBBLE</option><option value="liquid">LIQUID SUB</option><option value="growl">DIRTY GROWL</option><option value="acid">ACID BASS</option><option value="fm">FM ELECTRIC BASS</option></select></label><button class="primary" id="randomBass">MUTATE SOUND</button></div>
+<div class="scope"><canvas height="120" id="scope"></canvas><span>LIVE OSCILLOSCOPE</span></div>
+<div class="osc-grid">
+<div class="osc"><h3>OSC 1 <span>MAIN</span></h3><label>Wave <select id="wave1"><option>sawtooth</option><option>square</option><option>sine</option><option>triangle</option></select></label><label>Level <input id="level1" max="100" min="0" type="range" value="60"/></label></div>
+<div class="osc"><h3>OSC 2 <span>DETUNED</span></h3><label>Wave <select id="wave2"><option>sawtooth</option><option>square</option><option>sine</option><option>triangle</option></select></label><label>Level <input id="level2" max="100" min="0" type="range" value="48"/></label></div>
+<div class="osc"><h3>OSC 3 <span>SUB</span></h3><label>Wave <select id="wave3"><option>sine</option><option>triangle</option><option>square</option><option>sawtooth</option></select></label><label>Level <input id="level3" max="100" min="0" type="range" value="80"/></label></div>
+</div>
+<div class="parameter-grid" id="bassParams">
+<label>Detune <input data-param="detune" max="35" min="0" step="1" type="range"/><output></output></label>
+<label>FM grit <input data-param="fm" max="100" min="0" step="1" type="range"/><output></output></label>
+<label>Drive <input data-param="drive" max="100" min="0" step="1" type="range"/><output></output></label>
+<label>Cutoff <input data-param="cutoff" max="10000" min="60" step="1" type="range"/><output></output></label>
+<label>Resonance <input data-param="resonance" max="18" min="0" step="0.1" type="range"/><output></output></label>
+<label>Wobble rate <select data-param="wobbleRate"><option value="0">OFF</option><option value="0.25">1/16</option><option value="0.5">1/8</option><option value="1">1/4</option><option value="2">1/2</option><option value="4">1 BAR</option></select></label>
+<label>Wobble depth <input data-param="wobbleDepth" max="100" min="0" step="1" type="range"/><output></output></label>
+<label>Attack <input data-param="attack" max="1000" min="0" step="1" type="range"/><output></output></label>
+<label>Release <input data-param="release" max="2500" min="20" step="10" type="range"/><output></output></label>
+</div></div>
+<div class="panel"><h3>Play the bass</h3><div class="keyboard" id="bassKeyboard"></div></div>
+</section>
+<section class="page" id="page-samples">
+<div class="sectionhead"><div><h1>Sample vault</h1></div></div>
+<div class="panel library-catalog"><h3>FREE &amp; OPEN SOUND SOURCES </h3><div class="catalog-grid"><a href="https://freepats.zenvoid.org/Synthesizer/synth-bass.html" rel="noopener" target="_blank">◉ SYNTH BASS · Lately Bass / Synth Bass 1</a><a href="https://freepats.zenvoid.org/Synthesizer/synth-lead.html" rel="noopener" target="_blank">◈ LEADS · Square / Fifths / Calliope</a><a href="https://freepats.zenvoid.org/Synthesizer/synth-strings.html" rel="noopener" target="_blank">♬ STRING SYNTH · Ensembles</a><a href="https://freepats.zenvoid.org/Synthesizer/synth-pad.html" rel="noopener" target="_blank">✧ PADS · Choir / Sweep</a><a href="https://freepats.zenvoid.org/Percussion/electric-percussion.html" rel="noopener" target="_blank">▦ ELECTRONIC DRUMS · CC0</a></div></div>
+<div class="panel"><div class="controls"><label class="filebtn">＋ IMPORT AUDIO<input accept="audio/*,.wav,.mp3,.ogg,.flac,.m4a" id="sampleFiles" multiple="" type="file"/></label><label class="filebtn">＋ IMPORT ZIP BANK<input accept=".zip,application/zip" id="sampleZip" type="file"/></label><button id="recordBtn">● RECORD MIC</button><button disabled="" id="stopRecordBtn">■ STOP</button></div></div>
+<div class="panel"><div class="controls"><label>Assign selected sample to <select id="samplePad"><option value="kick">Kick</option><option value="snare">Snare</option><option value="hat">Closed hat</option><option value="ohat">Open hat</option><option value="clap">Clap</option></select></label><button class="primary" id="assignPad">ASSIGN TO PAD</button><button class="ghost" id="restorePad">ORIGINAL SOUND</button></div><div class="sample-list" id="sampleList"><p class="muted">No samples imported yet.</p></div></div>
+<div class="panel slicer-panel" id="slicerPanel"><div class="sectionhead"><div><h2>Break Slicer</h2></div></div>
+<div class="controls compact"><label>Detection <input id="sliceSensitivity" max="95" min="10" type="range" value="55"><output id="sliceSensitivityVal">55%</output></input></label><label>Max slices <select id="sliceCount"><option value="8">8</option><option value="12">12</option><option selected="" value="16">16</option><option value="24">24</option></select></label><button class="primary" id="detectSlices">AUTO SLICE</button><button id="sliceEqual">EVEN CUTS</button><button class="ghost" id="sliceClear">CLEAR MARKERS</button></div>
+<canvas aria-label="Sample waveform with draggable slice boundaries" class="slice-canvas" height="190" id="sliceWave"></canvas>
+
+<div class="controls"><button id="previewSlices">▶ AUDITION SLICES</button><button class="primary" id="sendSlices">SEND TO PIANO ROLL</button><button id="downloadSlices">EXPORT SLICES (WAV)</button></div>
+<div class="slice-keys" id="sliceKeys"></div><p class="muted" id="sliceInfo">NO SAMPLE SELECTED</p>
+</div>
+<div class="panel"><h3>Vocal and stereo tools</h3>
+<div class="controls"><button id="extractCenter">EXTRACT CENTER (MID)</button><button id="extractSides">EXTRACT SIDES (L−R)</button><button id="cleanVoice">VOICE CLEANUP (HPF + GATE)</button></div>
+<div class="controls compact"><label>Noise gate <input id="gateThreshold" max="-20" min="-75" type="range" value="-45"><output id="gateThresholdVal">−45 dB</output></input></label><label>Low cut <input id="voiceHpf" max="350" min="50" type="range" value="100"><output id="voiceHpfVal">100 Hz</output></input></label></div></div>
+<div class="panel"><h3>Wave editor</h3><canvas height="140" id="waveEditor"></canvas><div class="controls"><label>Trim start <input id="trimStart" max="99" min="0" type="range" value="0"/></label><label>Trim end <input id="trimEnd" max="100" min="1" type="range" value="100"/></label></div><div class="controls"><button id="previewSample">▶ PREVIEW TRIM</button><button id="applyTrim">APPLY TRIM</button><button id="reverseSample">REVERSE</button><button id="normalizeSample">NORMALIZE</button><button id="saveSampleWav">SAVE WAV</button></div></div>
+</section>
+<section class="page" id="page-mixer">
+<div class="sectionhead"><div><h1>Mix / filters / FX</h1></div></div>
+<div class="panel plugin-library" id="pluginLibrary">
+<div class="plugin-row"><h3>PLUGIN RACK</h3><select id="pluginTrack" aria-label="Plugin rack track"></select></div>
+<div class="plugin-row"><label class="filebtn">＋ LOAD SF2<input id="sf2Import" type="file" accept=".sf2"/></label><select id="sf2Bank" aria-label="SoundFont bank"><option value="">SF2 BANK</option></select><select id="sf2Preset" aria-label="SoundFont preset"><option value="">PRESET</option></select><button id="sf2Assign" type="button">ASSIGN TO TRACK</button><button id="pluginBuiltin" type="button">BUILT-IN SYNTH</button></div>
+<div class="plugin-row"><input id="wamURL" type="url" placeholder="HTTPS WAM module URL" aria-label="Web Audio Module URL"/><select id="wamRole"><option value="effect">EFFECT</option><option value="instrument">INSTRUMENT</option></select><button id="wamLoad" type="button">LOAD WAM</button><button id="wamOpenUI" type="button">PLUGIN UI</button></div>
+</div><div id="mixerChannels"></div>
+<div class="panel mastering-console"><h3>MASTERING CONSOLE</h3><div class="mastering-row"><div class="master-vu"><span>MASTER OUTPUT</span><div class="level-meter big" id="masterMeter"><i></i></div><small>PEAK</small></div><label class="master-rotary">ANALOG DRIVE <input id="masterDrive" max="50" min="0" type="range" value="0"><output id="masterDriveOut">0%</output></input></label></div><label>Master gain <input id="masterVol" max="100" min="0" type="range" value="72"><output id="masterVolOut">72%</output></input></label></div>
+</section>
+</main>
+
+</div>
+<dialog class="new-project-dialog" id="newProjectDialog"><h2>NEW TRACK</h2><p>Clear the current song and start fresh?</p><div class="controls compact"><button class="primary" id="newSaveAndCreate" type="button">SAVE &amp; NEW</button><button class="ghost" id="newDiscardAndCreate" type="button">DISCARD &amp; NEW</button><button id="newProjectCancel" type="button">CANCEL</button></div></dialog>
+<dialog class="file-library-dialog" id="trackLibraryDialog"><h2>TRACK PICKER · SAVED INSTRUMENTS</h2><div class="vault-list" id="trackLibraryList"></div><div class="controls compact"><button onclick="document.getElementById('trackLibraryDialog').close()" type="button">CLOSE</button></div></dialog>
+<dialog class="file-library-dialog" id="songLibraryDialog"><h2>SONG PICKER · SAVED PROJECTS</h2><div class="vault-list" id="songLibraryList"></div><div class="controls compact"><button onclick="document.getElementById('songLibraryDialog').close()" type="button">CLOSE</button></div></dialog>
+<dialog class="pad-picker-dialog" id="padPicker">
+<h2 id="padPickerTitle">DRUM PAD · SAMPLE PICKER</h2>
+
+<div class="pad-picker-filters"><label>Category <select id="padCategory"></select></label><label>Search samples <input autocomplete="off" id="padSearch" placeholder="Search kick, snare, break…"/></label></div>
+<div aria-label="Organized drum sample list" class="pad-sample-choices" id="padSampleChoices"></div>
+<div class="controls compact"><label class="filebtn">＋ IMPORT WAV / AUDIO<input accept="audio/*,.wav,.mp3,.ogg,.flac,.m4a" id="padImport" multiple="" type="file"/></label><label class="filebtn">＋ IMPORT ZIP BANK<input accept=".zip,application/zip" id="padZipImport" type="file"/></label><button class="ghost" id="padUnassign" type="button">CLEAR ASSIGNMENT</button><button onclick="document.getElementById('padPicker').close()" type="button">DONE</button></div>
+</dialog>
+<dialog class="track-dialog" id="trackDialog">
+<h2 id="trackDialogTitle">ADD INSTRUMENT TRACK</h2>
+
+<label>Instrument family <select id="trackFamily"></select></label>
+<label>Instrument / sound <select id="trackSound"></select></label>
+<label>Track name <input id="trackName" maxlength="44" placeholder="e.g. Dirty Reese 2"/></label>
+<div class="controls compact"><button id="trackPreview" type="button">▶ AUDITION</button><button class="primary" id="trackSave" type="button">SAVE TRACK</button><button class="ghost" hidden="" id="trackDelete" type="button">DELETE TRACK</button><button onclick="document.getElementById('trackDialog').close()" type="button">CANCEL</button></div>
+
+</dialog>
+<dialog id="wamDialog" class="plugin-gui-dialog"><div class="plugin-row"><h2>WAM PLUGIN</h2><button id="wamCloseUI" type="button">CLOSE</button></div><div id="wamGuiRoot"></div></dialog>
+<script src="plugin-rack.js"></script><script src="soundfont.js"></script><script src="wam-host.js"></script>
+<script src="audio.js"></script><script src="groove-generator.js"></script><script src="app.js"></script>
+</body>
+</html>
+
