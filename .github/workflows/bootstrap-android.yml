@@ -21,13 +21,13 @@ jobs:
           test -s package.json
           test -s www/app.js
           test -s www/index.html
-          rm grimsly-source.tar.xz.b64
-          rm .github/workflows/bootstrap-android.yml
+          rm -f grimsly-source.tar.xz.b64
+          rm -f .github/workflows/android-apk.yml
           git config user.name "Grimsly Build Bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -m "Unpack Grimsly Android v2 studio source"
-          git push || echo "Source expansion could not be pushed; APK build continues."
+          git commit -m "Add complete Grimsly Android v2 studio source"
+          git push
       - name: Node.js 22
         uses: actions/setup-node@v4
         with:
@@ -37,10 +37,12 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - name: Android SDK
-        uses: android-actions/setup-android@v3
       - name: Install Android API 36
-        run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          sdkmanager --version
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
       - name: Install Capacitor dependencies
         run: npm install --no-audit --no-fund
       - name: Verify studio assets
