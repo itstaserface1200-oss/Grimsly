@@ -14,7 +14,7 @@
 <body>
 <div id="app">
 <header class="topbar">
-<div class="brand"><div class="brandicon">G<span>✦</span></div><div><strong>GRIMSLY</strong><small>v2.1 BETA</small></div></div>
+<div class="brand"><div class="brandicon">G<span>✦</span></div><div><strong>GRIMSLY</strong><small>v2.3 ACID ENGINE</small></div></div>
 <div class="header-actions"><button class="iconbutton new-track-action" id="newTrackBtn" type="button" title="Start a new blank project">＋ NEW TRACK</button><button class="iconbutton" id="saveBtn" title="Save project">▣ SAVE</button></div>
 </header>
 <div class="transport">
@@ -109,6 +109,20 @@
 <button class="ghost" id="pianoDeleteSelection" type="button">DELETE SELECTED</button>
 </div>
 <div aria-live="polite" class="edit-selection-info" id="pianoSelectionInfo">No notes selected</div>
+<div class="bass-note-options" id="bassNoteOptions" hidden><span id="bassNoteLabel">SELECT A BASS NOTE</span><button id="bassNoteAccent" type="button" aria-pressed="false">ACCENT</button><button id="bassNoteSlide" type="button" aria-pressed="false">SLIDE</button></div>
+</div>
+<div class="panel drum-shape-panel" id="pianoDrumShape" hidden>
+  <div class="drum-shape-header"><strong id="drumShapeName">PAD 01 · KICK</strong><div class="drum-shape-actions"><button id="drumShapePreview" type="button" title="Preview selected drum sample">▶</button><button id="drumShapeReset" type="button" title="Reset selected pad sound shaping">RESET</button></div></div>
+  <div class="drum-shape-grid">
+    <label>ATTACK <output id="drumShapeAttackOut">0 ms</output><input id="drumShapeAttack" data-pad-shape="attack" min="0" max="500" step="1" type="range" value="0"></label>
+    <label>DECAY <output id="drumShapeDecayOut">0 ms</output><input id="drumShapeDecay" data-pad-shape="decay" min="0" max="1200" step="5" type="range" value="0"></label>
+    <label>SUSTAIN <output id="drumShapeSustainOut">100%</output><input id="drumShapeSustain" data-pad-shape="sustain" min="0" max="100" step="1" type="range" value="100"></label>
+    <label>RELEASE <output id="drumShapeReleaseOut">10 ms</output><input id="drumShapeRelease" data-pad-shape="release" min="0" max="1600" step="5" type="range" value="10"></label>
+    <label>PITCH <output id="drumShapePitchOut">0 st</output><input id="drumShapePitch" data-pad-shape="pitch" min="-24" max="24" step="1" type="range" value="0"></label>
+    <label>LEVEL <output id="drumShapeGainOut">100%</output><input id="drumShapeGain" data-pad-shape="gain" min="0" max="200" step="1" type="range" value="100"></label>
+    <label>LOW-PASS <output id="drumShapeCutoffOut">OFF</output><input id="drumShapeCutoff" data-pad-shape="cutoff" min="80" max="20000" step="20" type="range" value="20000"></label>
+    <label class="drum-shape-gate"><input id="drumShapeGate" type="checkbox"> NOTE GATE</label>
+  </div>
 </div>
 <div class="panel piano-panel">
 <div class="roll-zoom-controls" aria-label="Piano roll zoom controls"><button id="rollZoomOut" type="button" aria-label="Zoom out piano roll">−</button><output id="rollZoomLevel" aria-live="polite">100%</output><button id="rollZoomIn" type="button" aria-label="Zoom in piano roll">＋</button><button id="rollZoomFit" type="button">FIT</button></div>
@@ -125,10 +139,10 @@
  <label class="filebtn">＋ LOAD WAV / AUDIO<input id="bassSampleImport" type="file" accept="audio/*,.wav,.mp3,.ogg,.flac,.m4a"/></label>
  <button id="bassSampleRemove" class="ghost" type="button">REMOVE SAMPLE</button></div>
  <div class="controls compact grim-sample-tune"><label>ROOT NOTE<select id="bassSampleRoot"><option value="36">C2</option><option value="38">D2</option><option value="41">F2</option><option value="43">G2</option><option value="45">A2</option><option value="48" selected>C3</option><option value="50">D3</option><option value="53">F3</option><option value="55">G3</option><option value="57">A3</option><option value="60">C4</option></select></label>
- <label>OSC / SAMPLE BLEND<input id="bassSampleMix" type="range" min="0" max="100" value="100"/><output id="bassSampleMixOut">100%</output></label>
+ <label>OSC / SAMPLE BLEND<input id="bassSampleMix" type="range" min="0" max="100" value="35"/><output id="bassSampleMixOut">35%</output></label>
  <label class="grim-loop-check">LOOP SAMPLE<input id="bassSampleLoop" type="checkbox"/></label></div>
 </div>
-<div class="panel"><div class="presetrow"><label>Preset <select id="bassPreset"><option value="grimNeuro">GRIM NEURO</option><option value="grimRumble">GRIM RUMBLE</option><option value="grimTear">GRIM TEAR</option><option value="reese">DARK REESE</option><option value="808">808 SUB GLIDE</option><option value="neuro">NEURO TEAR</option><option value="wobble">HALFTIME WOBBLE</option><option value="liquid">LIQUID SUB</option><option value="growl">DIRTY GROWL</option><option value="acid">ACID BASS</option><option value="fm">FM ELECTRIC BASS</option></select></label><button class="primary" id="randomBass">MUTATE SOUND</button></div>
+<div class="panel"><div class="presetrow"><label>Preset <select id="bassPreset"><option value="grimAcid">GRIM ACID 303</option><option value="grimNeuro">GRIM NEURO</option><option value="grimRumble">GRIM RUMBLE</option><option value="grimTear">GRIM TEAR</option><option value="grimVowel">VOWEL RIP</option><option value="grimImpact">SUB IMPACT</option><option value="reese">DARK REESE</option><option value="808">808 SUB GLIDE</option><option value="neuro">NEURO TEAR</option><option value="wobble">HALFTIME WOBBLE</option><option value="liquid">LIQUID SUB</option><option value="growl">DIRTY GROWL</option><option value="acid">ACID BASS</option><option value="fm">FM ELECTRIC BASS</option></select></label><button class="primary" id="randomBass">MUTATE SOUND</button></div>
 <div class="scope"><canvas height="120" id="scope"></canvas><span>LIVE OSCILLOSCOPE</span></div>
 <div class="osc-grid">
 <div class="osc"><h3>OSC 1 <span>MAIN</span></h3><label>Wave <select id="wave1"><option>sawtooth</option><option>square</option><option>sine</option><option>triangle</option></select></label><label>Level <input id="level1" max="100" min="0" type="range" value="60"/></label></div>
@@ -139,6 +153,8 @@
 <label>GRIM BITE <input data-param="bite" max="100" min="0" step="1" type="range"/><output></output></label>
 <label>FORMANT <input data-param="formant" max="100" min="0" step="1" type="range"/><output></output></label>
 <label>SUB BOOST <input data-param="subBoost" max="100" min="0" step="1" type="range"/><output></output></label>
+<label>FILTER MOTION <input data-param="motion" max="100" min="0" step="1" type="range"/><output></output></label>
+<label>PUNCH <input data-param="punch" max="100" min="0" step="1" type="range"/><output></output></label>
 <label>Detune <input data-param="detune" max="35" min="0" step="1" type="range"/><output></output></label>
 <label>FM grit <input data-param="fm" max="100" min="0" step="1" type="range"/><output></output></label>
 <label>Drive <input data-param="drive" max="100" min="0" step="1" type="range"/><output></output></label>
@@ -149,6 +165,40 @@
 <label>Attack <input data-param="attack" max="1000" min="0" step="1" type="range"/><output></output></label>
 <label>Release <input data-param="release" max="2500" min="20" step="10" type="range"/><output></output></label>
 </div></div>
+<div class="panel" id="bassAdvanced">
+ <div class="grim-acid-row"><strong>ACID / 303-STYLE</strong><label><input data-param="acidMode" type="checkbox"> ACID MONO</label><label><input data-param="glideAlways" type="checkbox"> AUTO GLIDE</label></div>
+ <div class="grim-acid-grid">
+  <label>ACCENT <input data-param="accentAmount" min="0" max="100" value="55" type="range"><output>55</output></label>
+  <label>GLIDE ms <input data-param="glideTime" min="5" max="500" value="85" type="range"><output>85</output></label>
+  <label>FILTER ENV <input data-param="filterEnvAmount" min="0" max="100" value="65" type="range"><output>65</output></label>
+ </div>
+ <details open><summary>AMP ENVELOPE · ADSR</summary><div class="grim-acid-grid">
+  <label>ATTACK ms <input data-param="ampAttack" min="0" max="1500" type="range"><output>0</output></label>
+  <label>DECAY ms <input data-param="ampDecay" min="0" max="2000" type="range"><output>0</output></label>
+  <label>SUSTAIN % <input data-param="ampSustain" min="0" max="100" type="range"><output>0</output></label>
+  <label>RELEASE ms <input data-param="ampRelease" min="5" max="3000" type="range"><output>0</output></label>
+ </div></details>
+ <details open><summary>FILTER ENVELOPE · ADSR</summary><div class="grim-acid-grid">
+  <label>ATTACK ms <input data-param="filterAttack" min="0" max="1500" type="range"><output>0</output></label>
+  <label>DECAY ms <input data-param="filterDecay" min="0" max="2000" type="range"><output>0</output></label>
+  <label>SUSTAIN % <input data-param="filterSustain" min="0" max="100" type="range"><output>0</output></label>
+  <label>RELEASE ms <input data-param="filterRelease" min="5" max="3000" type="range"><output>0</output></label>
+ </div></details>
+ <details><summary>LFO 1 · ROUTING</summary><div class="grim-acid-grid">
+  <label>WAVE <select data-param="lfo1Wave"><option value="sine">SINE</option><option value="triangle">TRIANGLE</option><option value="square">SQUARE</option><option value="sawtooth">SAW</option></select></label>
+  <label>TARGET <select data-param="lfo1Target"><option value="filter">FILTER</option><option value="pitch">PITCH</option><option value="amp">AMP</option><option value="off">OFF</option></select></label>
+  <label>SYNC <select data-param="lfo1Division"><option value="1/16">1/16</option><option value="1/8">1/8</option><option value="1/8T">1/8T</option><option value="1/4">1/4</option><option value="1/2">1/2</option><option value="1 BAR">1 BAR</option><option value="2 BARS">2 BARS</option><option value="free">FREE</option></select></label>
+  <label>RATE Hz <input data-param="lfo1Rate" min="0.1" max="20" step="0.1" type="range"><output>0</output></label>
+  <label>DEPTH % <input data-param="lfo1Depth" min="0" max="100" type="range"><output>0</output></label>
+ </div></details>
+ <details><summary>LFO 2 · ROUTING</summary><div class="grim-acid-grid">
+  <label>WAVE <select data-param="lfo2Wave"><option value="sine">SINE</option><option value="triangle">TRIANGLE</option><option value="square">SQUARE</option><option value="sawtooth">SAW</option></select></label>
+  <label>TARGET <select data-param="lfo2Target"><option value="filter">FILTER</option><option value="pitch">PITCH</option><option value="amp">AMP</option><option value="off">OFF</option></select></label>
+  <label>SYNC <select data-param="lfo2Division"><option value="1/16">1/16</option><option value="1/8">1/8</option><option value="1/8T">1/8T</option><option value="1/4">1/4</option><option value="1/2">1/2</option><option value="1 BAR">1 BAR</option><option value="2 BARS">2 BARS</option><option value="free">FREE</option></select></label>
+  <label>RATE Hz <input data-param="lfo2Rate" min="0.1" max="20" step="0.1" type="range"><output>0</output></label>
+  <label>DEPTH % <input data-param="lfo2Depth" min="0" max="100" type="range"><output>0</output></label>
+ </div></details>
+</div>
 <div class="panel"><h3>Play the bass</h3><div class="keyboard" id="bassKeyboard"></div></div>
 </section>
 <section class="page" id="page-samples">

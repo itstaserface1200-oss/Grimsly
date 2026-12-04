@@ -9,9 +9,12 @@ const presets={reese:{wave1:'sawtooth',wave2:'sawtooth',wave3:'sine',level1:67,l
 presets.acid={wave1:'sawtooth',wave2:'square',wave3:'sine',level1:79,level2:24,level3:22,detune:1,fm:0,drive:48,cutoff:480,resonance:12,wobbleRate:0,wobbleDepth:0,attack:5,release:120};
 presets.fm={wave1:'sine',wave2:'triangle',wave3:'sine',level1:72,level2:38,level3:45,detune:0,fm:82,drive:15,cutoff:5800,resonance:1.5,wobbleRate:0,wobbleDepth:0,attack:3,release:410};
 // GRIM BASS: expressive presets for our own mobile instrument (no VST dependency).
-presets.grimNeuro={...presets.neuro,detune:27,fm:84,drive:84,bite:78,formant:62,subBoost:42,cutoff:2200,resonance:5.4,wobbleRate:.5,wobbleDepth:66,attack:3,release:220};
-presets.grimRumble={...presets.reese,detune:33,fm:34,drive:73,bite:56,formant:25,subBoost:92,cutoff:1050,resonance:3.4,attack:3,release:630};
-presets.grimTear={...presets.growl,detune:16,fm:96,drive:96,bite:93,formant:84,subBoost:50,cutoff:3400,resonance:8.1,wobbleRate:.25,wobbleDepth:82,attack:2,release:260};
+presets.grimNeuro={...presets.neuro,detune:20,fm:68,drive:56,bite:52,formant:61,subBoost:70,cutoff:2400,resonance:3.5,motion:65,punch:15,wobbleRate:.5,wobbleDepth:49,attack:3,release:190};
+presets.grimRumble={...presets.reese,detune:33,fm:18,drive:52,bite:21,formant:25,subBoost:95,cutoff:1450,resonance:2.4,motion:38,punch:10,attack:5,release:450};
+presets.grimTear={...presets.growl,detune:12,fm:90,drive:68,bite:78,formant:83,subBoost:69,cutoff:3700,resonance:5.5,motion:67,punch:32,wobbleRate:.25,wobbleDepth:57,attack:2,release:180};
+presets.grimVowel={...presets.neuro,detune:8,fm:58,drive:47,bite:63,formant:96,subBoost:60,cutoff:4300,resonance:4.8,motion:90,punch:18,wobbleRate:1,wobbleDepth:68,attack:5,release:260};
+presets.grimAcid={...presets.acid,acidMode:true,wave1:'sawtooth',level1:100,level2:0,level3:0,subBoost:12,cutoff:350,resonance:11.5,drive:33,bite:18,formant:10,ampAttack:3,ampDecay:180,ampSustain:12,ampRelease:95,filterAttack:3,filterDecay:210,filterSustain:0,filterRelease:90,filterEnvAmount:86,accentAmount:70,glideTime:85,lfo1Depth:0,lfo2Depth:0};
+presets.grimImpact={...presets['808'],wave1:'sine',wave2:'triangle',wave3:'sine',level1:90,level2:15,level3:20,fm:3,drive:21,bite:0,formant:8,subBoost:96,cutoff:1600,resonance:.7,motion:24,punch:85,attack:2,release:550};
 const groove=()=>{let hits=[];for(let i=0;i<32;i++){const t=i/4;if([0,6,8,14,16,22,24,30].includes(i))hits.push({track:'kick',time:t,vel:110});if(i===4||i===12||i===20||i===28)hits.push({track:'snare',time:t,vel:110});if(i%2===0)hits.push({track:'hat',time:t,vel:i%4===0?75:48});if(i===15||i===31)hits.push({track:'ohat',time:t,vel:58})}return hits};
 const blankSong=()=>({bars:32,mode:'loop',loop:{enabled:false,start:0,end:8},clips:{drums:[],bass:[],lead:[],pad:[],slices:[]},tracks:[],sections:[{bar:0,name:'INTRO'},{bar:8,name:'VERSE'},{bar:16,name:'DROP'},{bar:24,name:'OUTRO'}]});
 const fresh=()=>({arrangement:blankSong(),bpm:174,swing:12,drums:groove(),notes:{bass:[{time:0,pitch:48,length:.65,vel:108},{time:1.5,pitch:48,length:.7,vel:108},{time:2.5,pitch:51,length:.5,vel:103},{time:4,pitch:48,length:1,vel:108},{time:6,pitch:46,length:1,vel:94}],lead:[],pad:[],slices:[]},bass:{...presets.reese},mix:defaultMix(),padIds:{},sliceSourceId:null,markers:[],master:72,masterDrive:0});
@@ -25,20 +28,22 @@ const mainPadNames={kick:'Kick',snare:'Snare',hat:'Closed Hat',ohat:'Open Hat',c
 const drumCategoryNames=['Kicks','Snares','Hats','Claps','Cymbals','Toms','Percussion','Bass','Breaks & Loops','FX','Other'];
 const classifySample=name=>{const v=name.toLowerCase();if(/kick|bd[ _-]|bassdrum/.test(v))return'Kicks';if(/snare|snr|rimshot/.test(v))return'Snares';if(/hi.?hat|hihat|hat|hh[ _-]/.test(v))return'Hats';if(/clap|snap/.test(v))return'Claps';if(/cymbal|ride|crash|splash|shaker/.test(v))return'Cymbals';if(/tom[ _-]|tom\d/.test(v))return'Toms';if(/conga|bongo|perc|cowbell|tambour|woodblock|clave/.test(v))return'Percussion';if(/bass|reese|sub|808/.test(v))return'Bass';if(/break|loop|tramen|amen|riff/.test(v))return'Breaks & Loops';if(/fx|sweep|noise|rise|impact|downlift/.test(v))return'FX';return'Other'};
 const shortSampleName=name=>name.split('/').pop().replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').replace(/^(?:[A-Z0-9]+\s*)?(?=kick|snare|hat|clap)/i,'').trim()||'Sample';
-const emptyKit=()=>drumSlots.map((id,i)=>({id,name:mainPadNames[id]||'Pad '+String(i+1).padStart(2,'0'),sampleId:null,category:mainPadNames[id]||'Other'}));
-function ensureKit(tr){if(tr.family!=='drums')return [];if(!Array.isArray(tr.kit)||tr.kit.length!==24){const old=Array.isArray(tr.kit)?tr.kit:[];tr.kit=emptyKit().map((pad,i)=>({...pad,...(old.find(x=>x.id===pad.id)||old[i]||{})}));if(tr.id==='drums')for(const pad of tr.kit)if(project.padIds?.[pad.id]&&pad.sampleId==null)pad.sampleId=project.padIds[pad.id]}return tr.kit}
+const defaultPadShape=()=>({attack:0,decay:0,sustain:100,release:10,pitch:0,gain:100,cutoff:20000,gate:false});
+const padShapeFields=['attack','decay','sustain','release','pitch','gain','cutoff'];
+const emptyKit=()=>drumSlots.map((id,i)=>({id,name:mainPadNames[id]||'Pad '+String(i+1).padStart(2,'0'),sampleId:null,shape:defaultPadShape(),category:mainPadNames[id]||'Other'}));
+function ensureKit(tr){if(tr.family!=='drums')return [];if(!Array.isArray(tr.kit)||tr.kit.length!==24){const old=Array.isArray(tr.kit)?tr.kit:[];tr.kit=emptyKit().map((pad,i)=>({...pad,...(old.find(x=>x.id===pad.id)||old[i]||{})}));if(tr.id==='drums')for(const pad of tr.kit)if(project.padIds?.[pad.id]&&pad.sampleId==null)pad.sampleId=project.padIds[pad.id]}for(const pad of tr.kit)if(!pad.shape||typeof pad.shape!=='object')pad.shape=defaultPadShape();return tr.kit}
 function drumPitch(id){const n=drumSlots.indexOf(id);return n<0?48:48+n}
 function drumSlot(pitch){return drumSlots[clamp(Math.round(pitch)-48,0,23)]}
 function normalizeDrumEvents(events){for(const hit of events||[]){if(!drumSlots.includes(hit.track))hit.track=drumSlots[0];hit.pitch=drumPitch(hit.track);hit.length=hit.length||.25;hit.vel=hit.vel??105}return events||[]}
 function pianoEventsForTrack(){const t=activeTrack();return t?.family==='drums'?normalizeDrumEvents(project.drums):project.notes[t?.editor||'bass']||[]}
 function updatePianoPitch(n,pitch){n.pitch=pitch;if(activeTrack()?.family==='drums')n.track=drumSlot(pitch)}
-function mappedSamples(tr){const map={};if(tr?.family==='drums')for(const pad of ensureKit(tr)){const sample=samples.find(s=>String(s.id)===String(pad.sampleId));if(sample)map[pad.id]=sample}return map}
+function mappedSamples(tr){const map={};if(tr?.family==='drums')for(const pad of ensureKit(tr)){const sample=samples.find(s=>String(s.id)===String(pad.sampleId));if(sample)map[pad.id]={...sample,padShape:{...defaultPadShape(),...pad.shape}}}return map}
 function songContentEnd(){const a=project.arrangement;return Math.max(1,...songTracks().flatMap(t=>(a.clips[t.id]||[]).filter(c=>Array.isArray(c.events)&&c.events.length).map(c=>Math.min(a.bars,c.start+c.length))))}
 function playbackRange(){const a=project.arrangement,contentEnd=songContentEnd();if(a.loop?.enabled){return{start:clamp(a.loop.start,0,a.bars-1),end:clamp(a.loop.end,a.loop.start+1,a.bars)}}return{start:0,end:contentEnd}}
 
 const soundFamilies={
  drums:[['breaks','Breakbeat / Jungle Kit'],['808drums','808 / Hip-hop Kit'],['boom','Boom Bap / Dusty Kit'],['909drums','909-style Electronic Kit']],
- bass:[['grimNeuro','GRIM NEURO'],['grimRumble','GRIM RUMBLE'],['grimTear','GRIM TEAR'],['reese','Reese / Detuned Saw'],['808','808 Sub & Glide'],['neuro','Neuro / FM Growl'],['wobble','Wobble / Half-Time'],['liquid','Liquid / Clean Sub'],['growl','Distorted Growl'],['acid','Acid / Resonant Bass'],['fm','FM Electric Bass']],
+ bass:[['grimAcid','GRIM ACID 303'],['grimNeuro','GRIM NEURO'],['grimRumble','GRIM RUMBLE'],['grimTear','GRIM TEAR'],['reese','Reese / Detuned Saw'],['808','808 Sub & Glide'],['neuro','Neuro / FM Growl'],['wobble','Wobble / Half-Time'],['liquid','Liquid / Clean Sub'],['growl','Distorted Growl'],['acid','Acid / Resonant Bass'],['fm','FM Electric Bass']],
  synth:[['supersaw','Supersaw Lead'],['pluck','Analog Pluck'],['fmkeys','FM / Electric Keys'],['acidlead','Acid Lead'],['chords','House / Stab Chords'],['atmos','Atmospheric Pad'],['arp','Arpeggio Synth'],['glass','Glass Bell']],
  orchestra:[['strings','String Ensemble'],['brass','Brass Section'],['flute','Woodwind / Flute'],['pizz','Pizzicato Strings'],['choir','Choir-like Synth Pad'],['timpani','Timpani-style Synth']],
  sampler:[['slices','Sliced Break / Sample Keys']]
@@ -578,7 +583,7 @@ let pianoTrack='bass';const minPitch=48,maxPitch=71;
 // than the old 25 ms lookahead to move an AudioContext out of suspended state.
 async function previewRollKey(pitch,button){
  const tr=activeTrack();if(!tr)return status('Choose a piano-roll track first');
- if(tr.family==='drums'){padFocusPitch=pitch;qa('.roll-preview-key').forEach(k=>k.classList.toggle('key-focused',+k.dataset.pitch===pitch))}
+ if(tr.family==='drums')focusDrumPitch(pitch)
  const label=pitchName(pitch);
  // Snapshot the pressed key so a track switch cannot reroute a pending preview.
  const family=tr.family,trackId=tr.id,preset=tr.preset;
@@ -605,7 +610,7 @@ async function previewRollKey(pitch,button){
   if(family==='drums'){
    if(source?.buffer){
     // Directly trigger the assigned AudioBuffer, not a generic synth drum sound.
-    engine.playBuffer(source.buffer,when,engine.ensureBus(trackId).input,0,source.buffer.duration,110/127);
+    engine.drum({track:slot,vel:110,length:.5},when,{[slot]:source},trackId,preset,.5*beatSeconds());
     status('▶ '+tr.name+' · '+source.name);
    }else{
     engine.drum({track:slot,vel:110},when,{},trackId,preset);
@@ -665,6 +670,40 @@ function setupRollPinch(){
  positionRollWidth();
 }
 let padFocusPitch=48;
+function focusedDrumPad(){const tr=activeTrack();return tr?.family==='drums'?ensureKit(tr).find(p=>p.id===drumSlot(padFocusPitch)):null}
+function updateDrumShapePanel(){
+ const panel=$('pianoDrumShape');if(!panel)return;
+ const pad=focusedDrumPad();panel.hidden=!pad;
+ if(!pad)return;
+ if(!pad.shape)pad.shape=defaultPadShape();
+ const index=drumSlots.indexOf(pad.id)+1;
+ const original=nameSample(pad.sampleId);
+ $('drumShapeName').textContent=String(index).padStart(2,'0')+' · '+(original?.name||pad.name||pad.id).slice(0,56);
+ for(const key of padShapeFields){
+  const control=$('drumShape'+key[0].toUpperCase()+key.slice(1));if(!control)continue;
+  const value=pad.shape[key]??defaultPadShape()[key];control.value=String(value);
+  const out=$('drumShape'+key[0].toUpperCase()+key.slice(1)+'Out');
+  if(out)out.textContent=key==='cutoff'?(+value>=19980?'OFF':Math.round(+value)+' Hz'):key==='pitch'?(+value>0?'+':'')+value+' st':['attack','decay','release'].includes(key)?value+' ms':value+'%';
+ }
+ $('drumShapeGate').checked=!!pad.shape.gate;
+ paintRanges(panel);
+}
+function focusDrumPitch(pitch){
+ if(activeTrack()?.family!=='drums')return;
+ padFocusPitch=clamp(Math.round(pitch),48,71);
+ qa('.roll-preview-key').forEach(k=>k.classList.toggle('key-focused',+k.dataset.pitch===padFocusPitch));
+ updateDrumShapePanel();
+}
+function padShaperEvents(){
+ for(const key of padShapeFields){
+  const ctrl=$('drumShape'+key[0].toUpperCase()+key.slice(1));if(!ctrl)continue;
+  ctrl.addEventListener('input',()=>{const pad=focusedDrumPad();if(!pad)return;pad.shape={...defaultPadShape(),...pad.shape,[key]:+ctrl.value};updateDrumShapePanel();requestAutosave()});
+  ctrl.addEventListener('change',save);
+ }
+ $('drumShapeGate').addEventListener('change',e=>{const pad=focusedDrumPad();if(!pad)return;pad.shape={...defaultPadShape(),...pad.shape,gate:e.target.checked};save()});
+ $('drumShapePreview').onclick=()=>{const tr=activeTrack();if(tr?.family==='drums')previewRollKey(padFocusPitch)};
+ $('drumShapeReset').onclick=()=>{const pad=focusedDrumPad();if(!pad)return;pad.shape=defaultPadShape();updateDrumShapePanel();save()};
+}
 function drawRoll(){
  if($('pianoPadAssign'))$('pianoPadAssign').hidden=activeTrack()?.family!=='drums';
  pianoTrack=activeTrack()?.editor||'bass';const root=$('pianoRoll');positionRollWidth();root.oncontextmenu=e=>{if(e.target.closest('.roll-track, .note'))e.preventDefault()};root.replaceChildren();const noteArray=pianoEventsForTrack();const isDrum=activeTrack()?.family==='drums';
@@ -692,7 +731,7 @@ function drawRoll(){
     tr._pendingTouchNote={pointerId:e.pointerId,time:t,pitch,gesture:rollGestureSerial,x:e.clientX,y:e.clientY};
     tr.setPointerCapture(e.pointerId);return;
    }
-   const note={time:t,pitch,length:isDrum?.25:+$('noteLength').value,vel:+$('noteVelocity').value,...(isDrum?{track:drumSlot(pitch)}:{})};noteArray.push(note);selectedNote=note;pianoSelection=new Set([note]);drawRoll();save();
+   const note={time:t,pitch,length:isDrum?.25:+$('noteLength').value,vel:+$('noteVelocity').value,...(isDrum?{track:drumSlot(pitch)}:{})};noteArray.push(note);selectedNote=note;pianoSelection=new Set([note]);if(isDrum)padFocusPitch=pitch;drawRoll();save();
   };
   tr.onpointerup=e=>{
    const pending=tr._pendingTouchNote;
@@ -700,11 +739,11 @@ function drawRoll(){
    tr._pendingTouchNote=null;
    if(rollPinchActive||pending.gesture!==rollGestureSerial||Math.hypot(e.clientX-pending.x,e.clientY-pending.y)>10)return;
    const note={time:pending.time,pitch:pending.pitch,length:isDrum?.25:+$('noteLength').value,vel:+$('noteVelocity').value,...(isDrum?{track:drumSlot(pitch)}:{})};
-   noteArray.push(note);selectedNote=note;pianoSelection=new Set([note]);drawRoll();save();
+   noteArray.push(note);selectedNote=note;pianoSelection=new Set([note]);if(isDrum)padFocusPitch=pitch;drawRoll();save();
   };
   tr.onpointercancel=()=>{tr._pendingTouchNote=null};
   for(const n of noteArray.filter(n=>n.pitch===pitch)){
-   const el=document.createElement('div');el.className='note'+(pianoSelection.has(n)||selectedNote===n?' selected':'');el.style.left=n.time/8*100+'%';el.style.width=Math.min(n.length,8-n.time)/8*100+'%';el._note=n;
+   const el=document.createElement('div');el.className='note'+(pianoSelection.has(n)||selectedNote===n?' selected':'')+(n.accent?' bass-accent':'')+(n.slide?' bass-slide':'');el.style.left=n.time/8*100+'%';el.style.width=Math.min(n.length,8-n.time)/8*100+'%';el._note=n;
    const handle=document.createElement('span');handle.className='resize';el.append(handle);tr.append(el);
    el.onpointerdown=e=>{
     e.stopPropagation();
@@ -717,7 +756,7 @@ function drawRoll(){
     if(e.button===2||pianoTool==='erase'){noteArray.splice(noteArray.indexOf(n),1);pianoSelection.delete(n);if(selectedNote===n)selectedNote=null;drawRoll();save();status('Note deleted');return}
     if(pianoTool==='select'){if(pianoSelection.has(n))pianoSelection.delete(n);else pianoSelection.add(n);selectedNote=[...pianoSelection].at(-1)||null;drawRoll();refreshNoteVelocity();return}
     if(pianoTool==='paste'){pasteNotes(beatFromPointer(e,tr,'pianoSnap'),pitch);return}
-    selectedNote=n;pianoSelection=new Set([n]);el.setPointerCapture(e.pointerId);el._x=e.clientX;el._y=e.clientY;el._startTime=n.time;el._startLen=n.length;el._startPitch=n.pitch;el._resize=e.target===handle;refreshNoteVelocity();updateEditTools('piano');
+    selectedNote=n;pianoSelection=new Set([n]);if(isDrum)focusDrumPitch(n.pitch);el.setPointerCapture(e.pointerId);el._x=e.clientX;el._y=e.clientY;el._startTime=n.time;el._startLen=n.length;el._startPitch=n.pitch;el._resize=e.target===handle;refreshNoteVelocity();updateEditTools('piano');
    };
    el.onpointermove=e=>{if(!el.hasPointerCapture(e.pointerId)||rollPinchActive)return;const r=tr.getBoundingClientRect(),diff=(e.clientX-el._x)/r.width*8;
     if(el._resize){n.length=clamp(el._startLen+diff,.035,Math.max(.035,16-n.time));el.style.width=Math.min(n.length,8-n.time)/8*100+'%'}
@@ -729,13 +768,29 @@ function drawRoll(){
  }
  addEditorPlayhead(root);
  updateEditTools('piano');
+ updateDrumShapePanel();
+ updateBassNoteOptions();
 }
-function refreshNoteVelocity(){if(selectedNote){$('noteVelocity').value=selectedNote.vel;$('noteVelOut').textContent=selectedNote.vel}}
-function copyNotes(){const notes=pianoEventsForTrack(),chosen=[...pianoSelection].filter(n=>notes.includes(n));if(!chosen.length)return status('SELECT one or more notes to copy');const start=Math.min(...chosen.map(n=>n.time)),lowest=Math.min(...chosen.map(n=>n.pitch));pianoClipboard={family:activeTrack()?.family==='drums'?'drums':'melodic',items:chosen.map(n=>({time:n.time-start,pitch:n.pitch-lowest,length:n.length,vel:n.vel})),span:Math.max(...chosen.map(n=>n.pitch-lowest))};updateEditTools('piano');status(`Copied ${chosen.length} notes · tap PASTE, then choose a destination pitch/time`)}
+function refreshNoteVelocity(){if(selectedNote){$('noteVelocity').value=selectedNote.vel;$('noteVelOut').textContent=selectedNote.vel}updateBassNoteOptions()}
+function updateBassNoteOptions(){
+ const el=$('bassNoteOptions');if(!el)return;
+ const active=activeTrack()?.family==='bass';el.hidden=!active;
+ const note=active&&pianoEventsForTrack().includes(selectedNote)?selectedNote:null;
+ for(const [key,id] of [['accent','bassNoteAccent'],['slide','bassNoteSlide']]){
+  const b=$(id);b.disabled=!note;b.setAttribute('aria-pressed',String(!!note?.[key]));b.classList.toggle('active',!!note?.[key]);
+ }
+ $('bassNoteLabel').textContent=note?pitchName(note.pitch)+' · '+(note.time/4+1).toFixed(2)+' BAR':'SELECT A BASS NOTE';
+}
+function copyNotes(){const notes=pianoEventsForTrack(),chosen=[...pianoSelection].filter(n=>notes.includes(n));if(!chosen.length)return status('SELECT one or more notes to copy');const start=Math.min(...chosen.map(n=>n.time)),lowest=Math.min(...chosen.map(n=>n.pitch));pianoClipboard={family:activeTrack()?.family==='drums'?'drums':'melodic',items:chosen.map(n=>({time:n.time-start,pitch:n.pitch-lowest,length:n.length,vel:n.vel,accent:!!n.accent,slide:!!n.slide})),span:Math.max(...chosen.map(n=>n.pitch-lowest))};updateEditTools('piano');status(`Copied ${chosen.length} notes · tap PASTE, then choose a destination pitch/time`)}
 function pasteNotes(time,pitch){if(!pianoClipboard?.items.length)return status('Copy notes first');if(pianoClipboard.family!==(activeTrack()?.family==='drums'?'drums':'melodic'))return status('Paste drum patterns into drums and melodic patterns into instrument tracks');const items=pianoClipboard.items,span=Math.max(...items.map(n=>n.time));if(span>7.99)return status('Selection too wide for current 2-bar loop');const start=clamp(time,0,7.99-span),bottom=clamp(pitch,minPitch,maxPitch-pianoClipboard.span);const clones=items.map(n=>({...n,time:+(start+n.time).toFixed(5),pitch:bottom+n.pitch,...(activeTrack()?.family==='drums'?{track:drumSlot(bottom+n.pitch),length:.25}:{})}));pianoEventsForTrack().push(...clones);pianoSelection=new Set(clones);selectedNote=clones.at(-1);changeTool('piano','select');drawRoll();refreshNoteVelocity();save();status(`Pasted ${clones.length} notes to ${pianoTrack}`)}
 function deleteSelectedNotes(){const chosen=new Set(pianoSelection);if(!chosen.size)return status('Select notes first');if(activeTrack()?.family==='drums')project.drums=project.drums.filter(n=>!chosen.has(n));else project.notes[pianoTrack]=project.notes[pianoTrack].filter(n=>!chosen.has(n));pianoSelection.clear();selectedNote=null;drawRoll();save();status(`Deleted ${chosen.size} selected notes`)}
 function pianoEvents(){
- setupRollPinch();
+ setupRollPinch();padShaperEvents();
+ for(const [id,key] of [['bassNoteAccent','accent'],['bassNoteSlide','slide']]){
+  $(id).onclick=()=>{if(activeTrack()?.family!=='bass'||!selectedNote||!pianoEventsForTrack().includes(selectedNote))return;
+   selectedNote[key]=!selectedNote[key];drawRoll();save()};
+ }
+
  for(let i=0;i<12;i++){const o=document.createElement('option');o.value=i;o.textContent=names[i];$('chordRoot').append(o)}
  $('pianoTrack').onchange=e=>selectTrack(e.target.value,false);
  $('pianoPadAssign').onclick=()=>{const tr=activeTrack();if(tr?.family==='drums')openPadPicker(tr.id,drumSlot(padFocusPitch))};
@@ -768,12 +823,19 @@ function bassSampleList(){
 }
 function bassEvents(){
  for(const n of ['wave1','wave2','wave3','level1','level2','level3']){$(n).oninput=e=>{if(activeTrack()?.family!=='bass')bassTargetTrack();project.bass[n]=e.target.tagName==='SELECT'?e.target.value:+e.target.value};$(n).onchange=save}
- qa('#bassParams [data-param]').forEach(el=>{const k=el.dataset.param;el.oninput=()=>{if(activeTrack()?.family!=='bass')bassTargetTrack();project.bass[k]=+el.value;const o=q('output',el.parentElement);if(o)o.textContent=el.value};el.onchange=save});
- $('bassPreset').onchange=e=>{const tr=bassTargetTrack(),old=project.bass;project.bass={...presets[e.target.value],sampleMix:old.sampleMix??100,sampleRoot:old.sampleRoot??48,sampleLoop:old.sampleLoop??false};tr.preset=e.target.value;tr.sound={...project.bass};setBassUI();save()};
- $('randomBass').onclick=()=>{bassTargetTrack();for(const k of ['detune','fm','drive','bite','formant','subBoost','cutoff','resonance'])project.bass[k]=clamp((project.bass[k]??(k==='cutoff'?2000:40))*(.7+Math.random()*.6),k==='cutoff'?60:0,k==='cutoff'?10000:k==='resonance'?18:100);setBassUI();save()};
+ qa('#bassParams [data-param], #bassAdvanced [data-param]').forEach(el=>{
+  const k=el.dataset.param;
+  el.oninput=()=>{if(activeTrack()?.family!=='bass')bassTargetTrack();
+   project.bass[k]=el.type==='checkbox'?el.checked:el.tagName==='SELECT'?el.value:+el.value;
+   const o=q('output',el.parentElement);if(o)o.textContent=el.type==='checkbox'?(el.checked?'ON':'OFF'):el.value;
+   requestAutosave();
+  };el.onchange=()=>{el.oninput();save()};
+ });
+ $('bassPreset').onchange=e=>{const tr=bassTargetTrack(),old=project.bass;project.bass={...presets[e.target.value],sampleMix:old.sampleMix??35,sampleRoot:old.sampleRoot??48,sampleLoop:old.sampleLoop??false};tr.preset=e.target.value;tr.sound={...project.bass};setBassUI();save()};
+ $('randomBass').onclick=()=>{bassTargetTrack();for(const k of ['detune','fm','drive','bite','formant','subBoost','cutoff','resonance','motion','punch'])project.bass[k]=clamp((project.bass[k]??(k==='cutoff'?2000:40))*(.7+Math.random()*.6),k==='cutoff'?60:0,k==='cutoff'?10000:k==='resonance'?18:100);setBassUI();save()};
  $('bassTrackSelect').onchange=e=>{selectTrack(e.target.value,false);setBassUI()};
- $('bassSampleSelect').onchange=e=>{const tr=bassTargetTrack();tr.bassSampleId=e.target.value===''?null:+e.target.value;project.bass.sampleMix=tr.bassSampleId==null?0:100;setBassUI();save()};
- $('bassSampleImport').onchange=async e=>{const file=e.target.files?.[0];e.target.value='';if(!file)return;try{const result=await decodeAndAdd(file,file.name);const tr=bassTargetTrack();tr.bassSampleId=result.id;project.bass.sampleMix=100;project.bass.sampleRoot=48;project.bass.sampleLoop=false;setBassUI();save();status('Loaded bass sample: '+result.name)}catch(err){status('Bass sample: '+err.message)}};
+ $('bassSampleSelect').onchange=e=>{const tr=bassTargetTrack();tr.bassSampleId=e.target.value===''?null:+e.target.value;project.bass.sampleMix=tr.bassSampleId==null?0:35;setBassUI();save()};
+ $('bassSampleImport').onchange=async e=>{const file=e.target.files?.[0];e.target.value='';if(!file)return;try{const result=await decodeAndAdd(file,file.name);const tr=bassTargetTrack();tr.bassSampleId=result.id;project.bass.sampleMix=35;project.bass.sampleRoot=48;project.bass.sampleLoop=false;setBassUI();save();status('Loaded bass sample: '+result.name)}catch(err){status('Bass sample: '+err.message)}};
  $('bassSampleRemove').onclick=()=>{const tr=bassTargetTrack();tr.bassSampleId=null;project.bass.sampleMix=0;setBassUI();save()};
  $('bassSampleRoot').onchange=e=>{project.bass.sampleRoot=+e.target.value;save()};
  $('bassSampleMix').oninput=e=>{project.bass.sampleMix=+e.target.value;$('bassSampleMixOut').textContent=e.target.value+'%'};$('bassSampleMix').onchange=save;
@@ -785,9 +847,14 @@ function bassEvents(){
 function setBassUI(){
  if(activeTrack()?.family==='bass')$('bassPreset').value=activeTrack().preset||'reese';
  for(const k of ['wave1','wave2','wave3','level1','level2','level3'])$(k).value=project.bass[k]??presets.reese[k];
- qa('#bassParams [data-param]').forEach(el=>{const v=project.bass[el.dataset.param]??(el.dataset.param==='cutoff'?1000:0);el.value=v;const out=q('output',el.parentElement);if(out)out.textContent=v});
+ qa('#bassParams [data-param], #bassAdvanced [data-param]').forEach(el=>{
+  const fallback=el.dataset.param==='cutoff'?1200:el.dataset.param==='ampSustain'?85:el.dataset.param==='filterEnvAmount'?55:0;
+  const v=project.bass[el.dataset.param]??fallback;
+  if(el.type==='checkbox')el.checked=!!v;else el.value=v;
+  const out=q('output',el.parentElement);if(out)out.textContent=el.type==='checkbox'?(v?'ON':'OFF'):v;
+ });
  if($('bassSampleRoot'))$('bassSampleRoot').value=String(project.bass.sampleRoot??48);
- if($('bassSampleMix')){$('bassSampleMix').value=String(project.bass.sampleMix??100);$('bassSampleMixOut').textContent=(project.bass.sampleMix??100)+'%'}
+ if($('bassSampleMix')){$('bassSampleMix').value=String(project.bass.sampleMix??35);$('bassSampleMixOut').textContent=(project.bass.sampleMix??35)+'%'}
  if($('bassSampleLoop'))$('bassSampleLoop').checked=!!project.bass.sampleLoop;
  bassSampleList();paintRanges($('page-bass'));
 }
@@ -796,7 +863,7 @@ function drawScope(){const c=$('scope'),dpr=window.devicePixelRatio||1;c.width=c
 let padPickerTrack=null,padPickerSlot=null;
 function assignPadSample(trackId,slotId,sampleId){const tr=findTrack(trackId);if(!tr||tr.family!=='drums')return status('Select a drum track first');const pad=ensureKit(tr).find(p=>p.id===slotId);if(!pad)return;const s=samples.find(s=>String(s.id)===String(sampleId));pad.sampleId=s?s.id:null;pad.name=s?shortSampleName(s.name):mainPadNames[pad.id]||'Pad '+String(drumSlots.indexOf(pad.id)+1).padStart(2,'0');pad.category=s?classifySample(s.name):'Other';if(tr.id==='drums'){if(s)project.padIds[slotId]=s.id;else delete project.padIds[slotId]}drawKitBuilder();drawDrums();drawRoll();save();status(`${tr.name} · Pad ${drumSlots.indexOf(slotId)+1}: ${pad.name}`)}
 function drawKitBuilder(){const root=$('drumKitLanes');if(!root)return;root.replaceChildren();const tr=activeTrack()?.family==='drums'?activeTrack():songTracks().find(t=>t.family==='drums');if(!tr)return;const title=$('kitCurrentTrack');if(title)title.textContent=tr.name+' · 24 PADS';for(const [i,pad]of ensureKit(tr).entries()){const row=document.createElement('div');row.className='kit-pad-row';const num=document.createElement('b');num.textContent=String(i+1).padStart(2,'0');const label=document.createElement('button');label.className='kit-pad-assign';label.type='button';label.textContent=pad.name+' ▾';label.title='Open sample picker for '+pad.name;label.onclick=()=>openPadPicker(tr.id,pad.id);const type=document.createElement('span');type.className='kit-pad-category';type.textContent=pad.sampleId!=null?(pad.category||'Sample'):'SYNTH / EMPTY';const audition=document.createElement('button');audition.type='button';audition.className='kit-pad-preview';audition.textContent='▶';audition.title='Preview '+pad.name;audition.onclick=()=>previewPad(tr,pad.id);row.append(num,label,type,audition);root.append(row)}}
-function previewPad(tr,id){const sample=mappedSamples(tr)[id];if(!sample&&!mainPadNames[id])return status('This pad is empty — assign an imported sample');audio();engine.drum({track:id,vel:110},ctx.currentTime+.02,mappedSamples(tr),tr.id,tr.preset);status('Preview · '+ensureKit(tr).find(x=>x.id===id)?.name)}
+function previewPad(tr,id){const sample=mappedSamples(tr)[id];if(!sample&&!mainPadNames[id])return status('This pad is empty — assign an imported sample');audio();engine.drum({track:id,vel:110,length:.5},ctx.currentTime+.02,mappedSamples(tr),tr.id,tr.preset,.5*beatSeconds());status('Preview · '+ensureKit(tr).find(x=>x.id===id)?.name)}
 function openPadPicker(trackId,slotId){const tr=findTrack(trackId);if(!tr)return;padPickerTrack=trackId;padPickerSlot=slotId;$('padPickerTitle').textContent=tr.name+' · PAD '+String(drumSlots.indexOf(slotId)+1).padStart(2,'0');$('padSearch').value='';$('padCategory').value='All';renderPadChoices();$('padPicker').showModal()}
 function renderPadChoices(){const list=$('padSampleChoices');if(!list)return;list.replaceChildren();const category=$('padCategory').value,search=$('padSearch').value.trim().toLowerCase();const filtered=[...samples].sort((a,b)=>classifySample(a.name).localeCompare(classifySample(b.name))||a.name.localeCompare(b.name)).filter(s=>(category==='All'||classifySample(s.name)===category)&&(!search||s.name.toLowerCase().includes(search)));if(!filtered.length){const p=document.createElement('p');p.className='muted';p.textContent=samples.length?'No samples match this filter.':'NO SAMPLES';list.append(p);return}let last='';for(const s of filtered){const cat=classifySample(s.name);if(cat!==last){const h=document.createElement('h4');h.className='pad-category-heading';h.textContent=cat;list.append(h);last=cat}const row=document.createElement('div');row.className='pad-sample-choice';const assign=document.createElement('button');assign.type='button';assign.className='pad-choice-assign';assign.textContent=shortSampleName(s.name)+' · '+s.duration.toFixed(2)+'s';assign.title=s.name;assign.onclick=()=>{assignPadSample(padPickerTrack,padPickerSlot,s.id);$('padPicker').close()};const preview=document.createElement('button');preview.type='button';preview.textContent='▶';preview.title='Listen before assigning';preview.onclick=()=>{audio();engine.playBuffer(s.buffer,ctx.currentTime+.02,engine.master,0,Math.min(s.duration,2),.8)};row.append(assign,preview);list.append(row)}}
 function autoFillKitFromSamples(){

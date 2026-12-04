@@ -40,7 +40,36 @@ class StudioAudio{
  noise(){if(this.noiseBuffer)return this.noiseBuffer;const b=this.ctx.createBuffer(1,this.ctx.sampleRate*2,this.ctx.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;this.noiseBuffer=b;return b}
  chirp(when,freq=150,level=1,route='drums',variant='breaks'){const ctx=this.ctx,o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.setValueAtTime(variant==='808drums'?110:variant==='909drums'?185:variant==='boom'?94:freq,when);o.frequency.exponentialRampToValueAtTime(variant==='boom'?55:variant==='909drums'?49:43,when+(variant==='808drums'?.23:.16));g.gain.setValueAtTime(.0001,when);g.gain.exponentialRampToValueAtTime(level,when+.003);g.gain.exponentialRampToValueAtTime(.001,when+(variant==='808drums'?.65:variant==='boom'?.30:.5));o.connect(g);g.connect(this.ensureBus(route).input);o.start(when);o.stop(when+(variant==='808drums'?.67:variant==='boom'?.34:.52))}
  noiseHit(when,type,vel,route='drums',variant='breaks'){const ctx=this.ctx,src=ctx.createBufferSource(),flt=ctx.createBiquadFilter(),g=ctx.createGain();src.buffer=this.noise();src.loop=true;flt.type=type==='snare'?'highpass':type==='clap'?'bandpass':'highpass';flt.frequency.value=type==='snare'?(variant==='boom'?850:variant==='909drums'?1800:1100):type==='clap'?1800:(variant==='boom'?4300:7000);flt.Q.value=type==='clap'?.7:1;let length=type==='ohat'?.37:type==='hat'?.075:type==='snare'?(variant==='boom'?.22:variant==='909drums'?.11:.18):.14;g.gain.setValueAtTime(.0001,when);g.gain.linearRampToValueAtTime(vel*.35,when+.002);g.gain.exponentialRampToValueAtTime(.0001,when+length);src.connect(flt);flt.connect(g);g.connect(this.ensureBus(route).input);src.start(when);src.stop(when+length+.015);if(type==='snare'){let o=ctx.createOscillator(),v=ctx.createGain();o.type='triangle';o.frequency.value=175;v.gain.setValueAtTime(vel*.23,when);v.gain.exponentialRampToValueAtTime(.001,when+.095);o.connect(v);v.connect(this.ensureBus(route).input);o.start(when);o.stop(when+.1)}}
- drum(hit,when,samples,route='drums',variant='breaks'){const s=samples?.[hit.track];const v=clamp((hit.vel||100)/127,.05,1);if(s?.buffer){this.playBuffer(s.buffer,when,this.ensureBus(route).input,0,s.buffer.duration,v);return}if(hit.track==='kick')this.chirp(when,150,v,route,variant);else if(['snare','hat','ohat','clap'].includes(hit.track))this.noiseHit(when,hit.track,v,route,variant)}
+ drum(hit,when,samples,route='drums',variant='breaks',noteDuration){const s=samples?.[hit.track];const v=clamp((hit.vel||100)/127,.05,1);if(s?.buffer){return this.playDrumSample(s,when,this.ensureBus(route).input,v,noteDuration)}if(hit.track==='kick')this.chirp(when,150,v,route,variant);else if(['snare','hat','ohat','clap'].includes(hit.track))this.noiseHit(when,hit.track,v,route,variant)}
+ playDrumSample(sample,when,out,velocity=1,noteDuration=.25){
+  const ctx=this.ctx,buf=sample.buffer;if(!buf)return null;
+  const p=sample.padShape||{};
+  const start=Math.max(ctx.currentTime||0,when),rate=Math.pow(2,clamp(Number(p.pitch)||0,-24,24)/12),natural=buf.duration/rate;
+  const gate=p.gate===true;
+  const release=Math.max(.005,clamp(Number(p.release??10),0,1600)/1000);
+  const attack=Math.max(.001,clamp(Number(p.attack)||0,0,500)/1000);
+  const decay=clamp(Number(p.decay)||0,0,1200)/1000;
+  const sustain=clamp(Number(p.sustain??100),0,100)/100;
+  const level=clamp(velocity,0,1)*clamp(Number(p.gain??100),0,200)/100;
+  // A one-shot uses the full WAV; NOTE GATE instead starts release at MIDI note-off.
+  const noteOff=gate?Math.max(.015,noteDuration||.25):natural;
+  const audibleEnd=Math.max(.008,Math.min(natural,gate?noteOff+release:natural));
+  const end=start+audibleEnd;
+  const releaseStart=start+Math.max(0,Math.min(audibleEnd-.004,gate?noteOff:audibleEnd-release));
+  const a=Math.min(attack,Math.max(.001,(releaseStart-start)*.65));
+  const decayEnd=Math.min(releaseStart,start+a+decay);
+  const src=ctx.createBufferSource(),gain=ctx.createGain();src.buffer=buf;src.playbackRate.value=rate;
+  // Zero or near-zero release still has a safety fade to avoid edge clicks.
+  const amp=gain.gain;amp.setValueAtTime(0,start);amp.linearRampToValueAtTime(level,start+a);
+  if(decayEnd>start+a+.0001)amp.linearRampToValueAtTime(level*sustain,decayEnd);
+  if(releaseStart>decayEnd+.0001)amp.setValueAtTime(level*sustain,releaseStart);
+  if(releaseStart<=start+a)amp.setValueAtTime(level,releaseStart);
+  amp.linearRampToValueAtTime(0,end);
+  const cutoff=clamp(Number(p.cutoff??20000),80,20000);
+  if(cutoff<19980){const f=ctx.createBiquadFilter();f.type='lowpass';f.frequency.value=cutoff;f.Q.value=.7;src.connect(f);f.connect(gain)}else src.connect(gain);
+  gain.connect(out);src.start(start);src.stop(end+.006);
+  return src;
+ }
  playBuffer(buf,when,dest,offset=0,duration=buf.duration,level=1){const ctx=this.ctx,src=ctx.createBufferSource(),g=ctx.createGain(),dur=clamp(duration,.001,buf.duration-offset);src.buffer=buf;const safeWhen=Math.max(0,when),fade=Math.min(.006,dur/4);g.gain.setValueAtTime(.0001,safeWhen);g.gain.linearRampToValueAtTime(level,safeWhen+fade);g.gain.setValueAtTime(level,safeWhen+Math.max(fade,dur-fade));g.gain.linearRampToValueAtTime(.0001,safeWhen+dur);src.connect(g);g.connect(dest);src.start(safeWhen,Math.max(0,offset),dur);src.stop(safeWhen+dur+.005);return src}
  synth(note,when,duration,track,bass,sound=null){const ctx=this.ctx,out=this.ensureBus(track)?.input;if(!out)return;
  const wam=this.wamInstruments[track];if(wam?.audioNode?.scheduleEvents){const pitch=Math.max(0,Math.min(127,Math.round(note.pitch))),vel=Math.max(1,Math.min(127,Math.round(note.vel||100)));wam.audioNode.scheduleEvents({type:'wam-midi',time:when,data:{bytes:new Uint8Array([0x90,pitch,vel])}},{type:'wam-midi',time:when+Math.max(.04,duration),data:{bytes:new Uint8Array([0x80,pitch,0])}});return []}
@@ -107,7 +136,7 @@ specs.forEach(([wave,amp,detune,oct])=>{if(amp<=0)return;const o=ctx.createOscil
   for(let cycle=minCycle;cycle<=maxCycle;cycle++){const offset=cycle*loop;
    for(const tr of work)for(const ev of tr.pattern||[]){let t=offset+ev.time;if(tr.family==='drums')t+=(data.swing/100)*((Math.round(ev.time*4)%2)?.13:0);if(t<fromBeat||t>=toBeat)continue;
     const at=when+(t-beatOrigin)*bp;
-    if(tr.family==='drums')this.drum(ev,at,data.padSamplesByTrack?.[tr.id]||kit,tr.id,tr.preset);
+    if(tr.family==='drums')this.drum(ev,at,data.padSamplesByTrack?.[tr.id]||kit,tr.id,tr.preset,(ev.length||.25)*bp);
     else if(tr.family==='sampler')this.slice(ev,at,data.sliceSample,data.slices,tr.id);
     else this.synth(ev,at,ev.length*bp,tr.id,{...(tr.sound||data.bass),bpm:data.bpm},{family:tr.family,preset:tr.preset,customSound:!!tr.customSound,bassSample:data.bassSamplesByTrack?.[tr.id]});
    }
@@ -136,7 +165,7 @@ specs.forEach(([wave,amp,detune,oct])=>{if(amp<=0)return;const o=ctx.createOscil
       const time=cycleStart+beat;
       if(time<fromBeat||time>=toBeat)continue;
       const at=when+(time-beatOrigin)*bp;
-      if(tr.family==='drums')this.drum(ev,at,data.padSamplesByTrack?.[id]||data.padSamples||{},id,tr.preset);
+      if(tr.family==='drums')this.drum(ev,at,data.padSamplesByTrack?.[id]||data.padSamples||{},id,tr.preset,(ev.length||.25)*bp);
       else if(tr.family==='sampler')this.slice(ev,at,data.sliceSample,data.slices,id);
       else this.synth(ev,at,Math.max(.035,Math.min(ev.length||.25,relativeEnd-beat,loopBeats-beat))*bp,id,{...(tr.sound||data.bass),bpm:data.bpm},{family:tr.family,preset:tr.preset,customSound:!!tr.customSound,bassSample:data.bassSamplesByTrack?.[tr.id]});
      }

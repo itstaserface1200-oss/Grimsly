@@ -1,7 +1,7 @@
 {
   "name": "grimsly-android",
   "private": true,
-  "version": "2.1.0",
+  "version": "2.3.0",
   "description": "Grimsly mobile beat studio \u2014 personal Android APK build",
   "scripts": {
     "verify": "node scripts/verify-web.mjs",
