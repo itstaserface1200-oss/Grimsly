@@ -52,3 +52,10 @@ For future code changes, edit files under `www/`, then run `npm run android:sync
 - This ZIP is source and a build workflow, **not a compiled APK**. Android SDK and Capacitor dependencies are needed to compile it.
 
 Grimsly is for making music with friends, not selling software.
+
+
+## Grimsly Beta 2.1: GRIM BASS
+- Touch: double-tap an existing piano-roll note to delete without tool switching.
+- GRIM BASS is an original built-in Web Audio instrument, not a desktop VST; sample oscillator, multi-oscillator synthesis, FM grit, waveshapers, resonant filter, clean sub, and piano-roll/FX shortcuts.
+- Imported bass audio maps to any pitch from the MIDI root note; store in the existing Sample Vault.
+- Beta Android app ID is separate (`com.grimsly.pocketstudio.beta`) to allow testing alongside the original, before stable signing is configured.

@@ -329,3 +329,15 @@ footer{border-top:1px solid #3b494f;letter-spacing:.12em;padding:16px 18px 30px;
 .roll-scroller{overscroll-behavior-x:contain;touch-action:pan-x pan-y;}
 .piano-roll{min-width:0!important;max-width:none;flex:none;}
 .piano-roll .roll-track{min-width:0;}
+
+/* GRIM BASS v2.1: compact sample oscillator and piano-roll shortcuts. */
+.grim-bass-rack{border-color:#84683e;background:linear-gradient(155deg,#242527,#14191c)}
+.grim-bass-rack .controls.compact{align-items:end;gap:7px}
+.grim-bass-rack .controls.compact label{flex:1 1 120px;min-width:92px}
+.grim-bass-rack select{max-width:100%;width:100%;text-overflow:ellipsis}
+.grim-bass-rack .filebtn{padding:10px 12px;align-self:end;white-space:nowrap}
+.grim-bass-rack .grim-sample-tune{margin-top:11px;border-top:1px solid #3e4747;padding-top:10px}
+.grim-bass-rack .grim-loop-check{display:flex;gap:7px;align-items:center;justify-content:center}
+.grim-bass-rack .grim-loop-check input{width:18px;height:18px;accent-color:#dfb06c}
+.grim-bass-rack output{font:700 11px ui-monospace,monospace}
+@media(max-width:650px){.grim-bass-rack .controls.compact label{flex:1 1 110px}.grim-bass-rack .filebtn{font-size:10px}}

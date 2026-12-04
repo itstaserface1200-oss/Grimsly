@@ -14,7 +14,7 @@
 <body>
 <div id="app">
 <header class="topbar">
-<div class="brand"><div class="brandicon">G<span>✦</span></div><div><strong>GRIMSLY</strong><small>v2.0</small></div></div>
+<div class="brand"><div class="brandicon">G<span>✦</span></div><div><strong>GRIMSLY</strong><small>v2.1 BETA</small></div></div>
 <div class="header-actions"><button class="iconbutton new-track-action" id="newTrackBtn" type="button" title="Start a new blank project">＋ NEW TRACK</button><button class="iconbutton" id="saveBtn" title="Save project">▣ SAVE</button></div>
 </header>
 <div class="transport">
@@ -116,8 +116,19 @@
 <div class="panel controls compact"><label>Velocity <input id="noteVelocity" max="127" min="1" type="range" value="100"><output id="noteVelOut">100</output></input></label><button id="transposeDown">− OCT</button><button id="transposeUp">+ OCT</button></div>
 </section>
 <section class="page" id="page-bass">
-<div class="sectionhead"><div><h1>Sub pressure lab</h1></div></div>
-<div class="panel"><div class="presetrow"><label>Preset <select id="bassPreset"><option value="reese">DARK REESE</option><option value="808">808 SUB GLIDE</option><option value="neuro">NEURO TEAR</option><option value="wobble">HALFTIME WOBBLE</option><option value="liquid">LIQUID SUB</option><option value="growl">DIRTY GROWL</option><option value="acid">ACID BASS</option><option value="fm">FM ELECTRIC BASS</option></select></label><button class="primary" id="randomBass">MUTATE SOUND</button></div>
+<div class="sectionhead"><div><h1>GRIM BASS</h1></div></div>
+<div class="panel grim-bass-rack">
+ <div class="controls compact"><label>TRACK<select id="bassTrackSelect"></select></label>
+ <button id="bassToRoll" class="primary" type="button">♬ PIANO ROLL</button>
+ <button id="bassFX" type="button">FX / PLUGINS</button></div>
+ <div class="controls compact" style="margin-top:9px"><label>IMPORTED BASS SAMPLE<select id="bassSampleSelect"><option value="">OSCILLATORS ONLY</option></select></label>
+ <label class="filebtn">＋ LOAD WAV / AUDIO<input id="bassSampleImport" type="file" accept="audio/*,.wav,.mp3,.ogg,.flac,.m4a"/></label>
+ <button id="bassSampleRemove" class="ghost" type="button">REMOVE SAMPLE</button></div>
+ <div class="controls compact grim-sample-tune"><label>ROOT NOTE<select id="bassSampleRoot"><option value="36">C2</option><option value="38">D2</option><option value="41">F2</option><option value="43">G2</option><option value="45">A2</option><option value="48" selected>C3</option><option value="50">D3</option><option value="53">F3</option><option value="55">G3</option><option value="57">A3</option><option value="60">C4</option></select></label>
+ <label>OSC / SAMPLE BLEND<input id="bassSampleMix" type="range" min="0" max="100" value="100"/><output id="bassSampleMixOut">100%</output></label>
+ <label class="grim-loop-check">LOOP SAMPLE<input id="bassSampleLoop" type="checkbox"/></label></div>
+</div>
+<div class="panel"><div class="presetrow"><label>Preset <select id="bassPreset"><option value="grimNeuro">GRIM NEURO</option><option value="grimRumble">GRIM RUMBLE</option><option value="grimTear">GRIM TEAR</option><option value="reese">DARK REESE</option><option value="808">808 SUB GLIDE</option><option value="neuro">NEURO TEAR</option><option value="wobble">HALFTIME WOBBLE</option><option value="liquid">LIQUID SUB</option><option value="growl">DIRTY GROWL</option><option value="acid">ACID BASS</option><option value="fm">FM ELECTRIC BASS</option></select></label><button class="primary" id="randomBass">MUTATE SOUND</button></div>
 <div class="scope"><canvas height="120" id="scope"></canvas><span>LIVE OSCILLOSCOPE</span></div>
 <div class="osc-grid">
 <div class="osc"><h3>OSC 1 <span>MAIN</span></h3><label>Wave <select id="wave1"><option>sawtooth</option><option>square</option><option>sine</option><option>triangle</option></select></label><label>Level <input id="level1" max="100" min="0" type="range" value="60"/></label></div>
@@ -125,6 +136,9 @@
 <div class="osc"><h3>OSC 3 <span>SUB</span></h3><label>Wave <select id="wave3"><option>sine</option><option>triangle</option><option>square</option><option>sawtooth</option></select></label><label>Level <input id="level3" max="100" min="0" type="range" value="80"/></label></div>
 </div>
 <div class="parameter-grid" id="bassParams">
+<label>GRIM BITE <input data-param="bite" max="100" min="0" step="1" type="range"/><output></output></label>
+<label>FORMANT <input data-param="formant" max="100" min="0" step="1" type="range"/><output></output></label>
+<label>SUB BOOST <input data-param="subBoost" max="100" min="0" step="1" type="range"/><output></output></label>
 <label>Detune <input data-param="detune" max="35" min="0" step="1" type="range"/><output></output></label>
 <label>FM grit <input data-param="fm" max="100" min="0" step="1" type="range"/><output></output></label>
 <label>Drive <input data-param="drive" max="100" min="0" step="1" type="range"/><output></output></label>
@@ -187,6 +201,7 @@
 </dialog>
 <dialog id="wamDialog" class="plugin-gui-dialog"><div class="plugin-row"><h2>WAM PLUGIN</h2><button id="wamCloseUI" type="button">CLOSE</button></div><div id="wamGuiRoot"></div></dialog>
 <script src="plugin-rack.js"></script><script src="soundfont.js"></script><script src="wam-host.js"></script>
+<script src="grim-bass.js"></script>
 <script src="audio.js"></script><script src="groove-generator.js"></script><script src="app.js"></script>
 </body>
 </html>

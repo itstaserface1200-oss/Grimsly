@@ -8,10 +8,14 @@ const defaultMix=()=>Object.fromEntries(mixNames.map(t=>[t,{vol:t==='slices'?75:
 const presets={reese:{wave1:'sawtooth',wave2:'sawtooth',wave3:'sine',level1:67,level2:61,level3:62,detune:21,fm:22,drive:35,cutoff:1600,resonance:2.8,wobbleRate:0,wobbleDepth:0,attack:8,release:210},'808':{wave1:'sine',wave2:'triangle',wave3:'sine',level1:65,level2:15,level3:92,detune:0,fm:0,drive:18,cutoff:600,resonance:.7,wobbleRate:0,wobbleDepth:0,attack:3,release:530},neuro:{wave1:'sawtooth',wave2:'square',wave3:'sine',level1:78,level2:54,level3:57,detune:15,fm:80,drive:75,cutoff:1250,resonance:8,wobbleRate:.5,wobbleDepth:75,attack:5,release:240},wobble:{wave1:'square',wave2:'sawtooth',wave3:'sine',level1:63,level2:54,level3:69,detune:8,fm:10,drive:45,cutoff:650,resonance:6,wobbleRate:1,wobbleDepth:85,attack:4,release:190},liquid:{wave1:'sine',wave2:'triangle',wave3:'sine',level1:60,level2:35,level3:78,detune:7,fm:5,drive:10,cutoff:2700,resonance:2,wobbleRate:0,wobbleDepth:0,attack:12,release:420},growl:{wave1:'sawtooth',wave2:'square',wave3:'square',level1:85,level2:68,level3:49,detune:32,fm:63,drive:88,cutoff:760,resonance:10,wobbleRate:.25,wobbleDepth:65,attack:4,release:170}};
 presets.acid={wave1:'sawtooth',wave2:'square',wave3:'sine',level1:79,level2:24,level3:22,detune:1,fm:0,drive:48,cutoff:480,resonance:12,wobbleRate:0,wobbleDepth:0,attack:5,release:120};
 presets.fm={wave1:'sine',wave2:'triangle',wave3:'sine',level1:72,level2:38,level3:45,detune:0,fm:82,drive:15,cutoff:5800,resonance:1.5,wobbleRate:0,wobbleDepth:0,attack:3,release:410};
+// GRIM BASS: expressive presets for our own mobile instrument (no VST dependency).
+presets.grimNeuro={...presets.neuro,detune:27,fm:84,drive:84,bite:78,formant:62,subBoost:42,cutoff:2200,resonance:5.4,wobbleRate:.5,wobbleDepth:66,attack:3,release:220};
+presets.grimRumble={...presets.reese,detune:33,fm:34,drive:73,bite:56,formant:25,subBoost:92,cutoff:1050,resonance:3.4,attack:3,release:630};
+presets.grimTear={...presets.growl,detune:16,fm:96,drive:96,bite:93,formant:84,subBoost:50,cutoff:3400,resonance:8.1,wobbleRate:.25,wobbleDepth:82,attack:2,release:260};
 const groove=()=>{let hits=[];for(let i=0;i<32;i++){const t=i/4;if([0,6,8,14,16,22,24,30].includes(i))hits.push({track:'kick',time:t,vel:110});if(i===4||i===12||i===20||i===28)hits.push({track:'snare',time:t,vel:110});if(i%2===0)hits.push({track:'hat',time:t,vel:i%4===0?75:48});if(i===15||i===31)hits.push({track:'ohat',time:t,vel:58})}return hits};
 const blankSong=()=>({bars:32,mode:'loop',loop:{enabled:false,start:0,end:8},clips:{drums:[],bass:[],lead:[],pad:[],slices:[]},tracks:[],sections:[{bar:0,name:'INTRO'},{bar:8,name:'VERSE'},{bar:16,name:'DROP'},{bar:24,name:'OUTRO'}]});
 const fresh=()=>({arrangement:blankSong(),bpm:174,swing:12,drums:groove(),notes:{bass:[{time:0,pitch:48,length:.65,vel:108},{time:1.5,pitch:48,length:.7,vel:108},{time:2.5,pitch:51,length:.5,vel:103},{time:4,pitch:48,length:1,vel:108},{time:6,pitch:46,length:1,vel:94}],lead:[],pad:[],slices:[]},bass:{...presets.reese},mix:defaultMix(),padIds:{},sliceSourceId:null,markers:[],master:72,masterDrive:0});
-let drumTool='draw',pianoTool='draw',drumSelection=new Set(),pianoSelection=new Set(),drumClipboard=null,pianoClipboard=null;
+let drumTool='draw',pianoTool='draw',drumSelection=new Set(),pianoSelection=new Set(),drumClipboard=null,pianoClipboard=null,lastPianoTap=null;
 let songTool='draw',selectedClipId=null,songClipboard=null,editingTrackId=null,lastNoteTrackId='bass';
 let project=fresh(),ctx=null,engine=null,playing=false,transportTimer=null,clockStart=0,lastBeat=0,clickOn=false,selectedDrum=null,selectedNote=null,samples=[],selectedSample=null,nextSampleId=1,recordStream=null,recorder=null,editingMarker=null,editingPointer=false;
 try{const saved=JSON.parse(localStorage.getItem('riftbeat-project-v2'));if(saved&&saved.notes&&saved.drums){project={...fresh(),...saved,notes:{...fresh().notes,...saved.notes},mix:{...defaultMix(),...saved.mix}}}}catch{}
@@ -34,7 +38,7 @@ function playbackRange(){const a=project.arrangement,contentEnd=songContentEnd()
 
 const soundFamilies={
  drums:[['breaks','Breakbeat / Jungle Kit'],['808drums','808 / Hip-hop Kit'],['boom','Boom Bap / Dusty Kit'],['909drums','909-style Electronic Kit']],
- bass:[['reese','Reese / Detuned Saw'],['808','808 Sub & Glide'],['neuro','Neuro / FM Growl'],['wobble','Wobble / Half-Time'],['liquid','Liquid / Clean Sub'],['growl','Distorted Growl'],['acid','Acid / Resonant Bass'],['fm','FM Electric Bass']],
+ bass:[['grimNeuro','GRIM NEURO'],['grimRumble','GRIM RUMBLE'],['grimTear','GRIM TEAR'],['reese','Reese / Detuned Saw'],['808','808 Sub & Glide'],['neuro','Neuro / FM Growl'],['wobble','Wobble / Half-Time'],['liquid','Liquid / Clean Sub'],['growl','Distorted Growl'],['acid','Acid / Resonant Bass'],['fm','FM Electric Bass']],
  synth:[['supersaw','Supersaw Lead'],['pluck','Analog Pluck'],['fmkeys','FM / Electric Keys'],['acidlead','Acid Lead'],['chords','House / Stab Chords'],['atmos','Atmospheric Pad'],['arp','Arpeggio Synth'],['glass','Glass Bell']],
  orchestra:[['strings','String Ensemble'],['brass','Brass Section'],['flute','Woodwind / Flute'],['pizz','Pizzicato Strings'],['choir','Choir-like Synth Pad'],['timpani','Timpani-style Synth']],
  sampler:[['slices','Sliced Break / Sample Keys']]
@@ -163,7 +167,7 @@ function startAutosave(){
 }
 function audio(){if(!ctx){ctx=new(window.AudioContext||window.webkitAudioContext)();engine=new StudioAudio(ctx);engine.applyMix({...project.mix,master:project.master});engine.setMasterDrive(project.masterDrive||0);hydrateFontTracks()}if(ctx.state==='suspended')ctx.resume().catch(()=>{});return ctx}
 const beatSeconds=()=>60/project.bpm;
-function dataForAudio(){syncActiveTrack();let padSamples={};for(const [track,id] of Object.entries(project.padIds)){let s=samples.find(x=>x.id===id);if(s)padSamples[track]=s}const padSamplesByTrack={};for(const tr of songTracks())if(tr.family==='drums')padSamplesByTrack[tr.id]=mappedSamples(tr);return {...project,padSamples,padSamplesByTrack,sliceSample:samples.find(s=>s.id===project.sliceSourceId)||null,slices:project.markers}}
+function dataForAudio(){syncActiveTrack();let padSamples={};for(const [track,id] of Object.entries(project.padIds)){let s=samples.find(x=>x.id===id);if(s)padSamples[track]=s}const padSamplesByTrack={},bassSamplesByTrack={};for(const tr of songTracks()){if(tr.family==='drums')padSamplesByTrack[tr.id]=mappedSamples(tr);if(tr.family==='bass'&&tr.bassSampleId!=null){const sample=nameSample(tr.bassSampleId);if(sample?.buffer)bassSamplesByTrack[tr.id]=sample}}return {...project,padSamples,padSamplesByTrack,bassSamplesByTrack,sliceSample:samples.find(s=>s.id===project.sliceSourceId)||null,slices:project.markers}}
 let playStartToken=0;
 async function play(){
  if(playing){stop();return}
@@ -208,13 +212,13 @@ function fileSafe(name){return String(name||'Grimsly').trim().replace(/[^a-z0-9 
 function songName(){return ($('songFileName')?.value||project.projectName||'My Beat').trim().slice(0,64)||'My Beat'}
 function nameSample(id){return samples.find(s=>String(s.id)===String(id))}
 function captureTrack(id){const tr=findTrack(id);if(!tr)throw Error('Choose a track first');syncActiveTrack();const data={track:jsonCopy(tr),clips:jsonCopy(project.arrangement.clips[id]||[]),mix:jsonCopy(project.mix[id]||{...defaultMix().bass})};if(tr.family==='sampler')data.slicer={sourceId:project.sliceSourceId,markers:[...project.markers]};return data}
-function trackAssetIds(data){const ids=new Set();for(const pad of data.track.kit||[])if(pad.sampleId!=null)ids.add(String(pad.sampleId));if(data.slicer?.sourceId!=null)ids.add(String(data.slicer.sourceId));return [...ids]}
-function projectAssetIds(data){const ids=new Set();for(const t of data.arrangement?.tracks||[])for(const pad of t.kit||[])if(pad.sampleId!=null)ids.add(String(pad.sampleId));if(data.sliceSourceId!=null)ids.add(String(data.sliceSourceId));return [...ids]}
+function trackAssetIds(data){const ids=new Set();if(data.track.bassSampleId!=null)ids.add(String(data.track.bassSampleId));for(const pad of data.track.kit||[])if(pad.sampleId!=null)ids.add(String(pad.sampleId));if(data.slicer?.sourceId!=null)ids.add(String(data.slicer.sourceId));return [...ids]}
+function projectAssetIds(data){const ids=new Set();for(const t of data.arrangement?.tracks||[])if(t.bassSampleId!=null)ids.add(String(t.bassSampleId));for(const t of data.arrangement?.tracks||[])for(const pad of t.kit||[])if(pad.sampleId!=null)ids.add(String(pad.sampleId));if(data.sliceSourceId!=null)ids.add(String(data.sliceSourceId));return [...ids]}
 function bytesB64(bytes){let result='';for(let i=0;i<bytes.length;i+=32768)result+=String.fromCharCode(...bytes.subarray(i,i+32768));return btoa(result)}
 function b64Bytes(text){const raw=atob(text);const out=new Uint8Array(raw.length);for(let i=0;i<out.length;i++)out[i]=raw.charCodeAt(i);return out}
 async function embedAssets(ids){const out=[];for(const id of ids){const s=nameSample(id);if(!s)continue;const raw=new Uint8Array(await s.raw.arrayBuffer());out.push({id:String(s.id),name:s.name,mime:s.raw.type||'audio/wav',base64:bytesB64(raw)})}return out}
 async function restoreAssets(assets){const idMap={};for(const a of Array.isArray(assets)?assets:[]){if(!a||typeof a.base64!=='string'||a.base64.length>120000000||a.base64.length<8)continue;try{const bytes=b64Bytes(a.base64);const restored=await decodeAndAdd(new Blob([bytes],{type:a.mime||'audio/wav'}),String(a.name||'Imported sample').slice(0,256));idMap[String(a.id)]=restored.id}catch(err){status('Skipped a sample that could not be decoded: '+String(a.name||''))}}return idMap}
-function remapTrackAssets(data,idMap){for(const p of data.track.kit||[])if(p.sampleId!=null)p.sampleId=idMap[String(p.sampleId)]??(nameSample(p.sampleId)?.id??null);if(data.slicer?.sourceId!=null)data.slicer.sourceId=idMap[String(data.slicer.sourceId)]??(nameSample(data.slicer.sourceId)?.id??null)}
+function remapTrackAssets(data,idMap){if(data.track.bassSampleId!=null)data.track.bassSampleId=idMap[String(data.track.bassSampleId)]??(nameSample(data.track.bassSampleId)?.id??null);for(const p of data.track.kit||[])if(p.sampleId!=null)p.sampleId=idMap[String(p.sampleId)]??(nameSample(p.sampleId)?.id??null);if(data.slicer?.sourceId!=null)data.slicer.sourceId=idMap[String(data.slicer.sourceId)]??(nameSample(data.slicer.sourceId)?.id??null)}
 function importTrackSnapshot(data){if(!data||!data.track||!Object.hasOwn(soundFamilies,data.track.family))throw Error('Not a compatible Grimsly track');const raw=data.track;if(!Array.isArray(raw.pattern)||raw.pattern.length>15000||!Array.isArray(data.clips)||data.clips.length>1000)throw Error('Track content is invalid or too large');const oldId=raw.id,newId=newTrackId(),name=String(raw.name||'Imported Track').slice(0,44),preset=soundFamilies[raw.family].some(s=>s[0]===raw.preset)?raw.preset:soundFamilies[raw.family][0][0];const tr={...defaultTrack(newId,raw.family,preset,name,raw.pattern),...jsonCopy(raw),id:newId,name,preset,editor:editorFor(raw.family)};
  if(tr.family==='drums'){ensureKit(tr);normalizeDrumEvents(tr.pattern)}if(tr.family==='bass'&&!tr.sound)tr.sound={...(presets[preset]||presets.reese)};
  project.arrangement.tracks.push(tr);project.arrangement.clips[newId]=data.clips.map(c=>({...jsonCopy(c),id:newClipId(),length:clamp(Math.round(+c.length||2),1,project.arrangement.bars),start:clamp(Math.round(+c.start||0),0,project.arrangement.bars-1),events:cloneEvents(c.events).slice(0,15000)})).filter(c=>c.start+c.length<=project.arrangement.bars);project.mix[newId]={...defaultMix().bass,...jsonCopy(data.mix||{})};
@@ -274,7 +278,7 @@ function newTrackEvents(){
 }
 function renderSongLibrary(){const root=$('songLibraryList');root.replaceChildren();const all=libraryRead(SONG_LIBRARY_KEY);if(!all.length){const p=document.createElement('p');p.className='muted';p.textContent='NO SAVED SONGS';root.append(p);return}for(const entry of all){const row=document.createElement('div');row.className='vault-row';const title=document.createElement('div');title.className='vault-title';title.textContent=entry.name+' · '+(entry.project?.arrangement?.tracks?.length||0)+' tracks';const load=document.createElement('button');load.textContent='OPEN';load.className='primary';load.onclick=()=>{if(!confirm('Open "'+entry.name+'"? Save current song first to keep it.'))return;try{applyProject(jsonCopy(entry.project));$('songLibraryDialog').close();page('song');status('Opened song '+entry.name)}catch(e){status(e.message)}};const del=document.createElement('button');del.textContent='DELETE';del.className='ghost';del.onclick=()=>{if(!confirm('Delete saved song "'+entry.name+'"?'))return;libraryWrite(SONG_LIBRARY_KEY,libraryRead(SONG_LIBRARY_KEY).filter(x=>x.id!==entry.id));renderSongLibrary()};row.append(title,load,del);root.append(row)}}
 async function exportProject(){try{syncActiveTrack();project.projectName=songName();const content=jsonCopy(project);status('Packing song, tracks and assigned samples…');const assets=await embedAssets(projectAssetIds(content));download(new Blob([JSON.stringify({format:'grimsly.project',version:1,project:content,assets})],{type:'application/json'}),fileSafe(project.projectName)+'.grimslyproject');status('Saved portable song file'+(assets.length?' with '+assets.length+' assigned sample(s)':''))}catch(e){status('Song file export failed: '+e.message)}}
-async function importProjectFile(file){if(!file)return;try{if(file.size>195000000)throw Error('Song file exceeds 195 MB');const data=JSON.parse(await file.text());if(!['grimsly.project','riftbeat.project'].includes(data.format)||data.version!==1)throw Error('Choose a .grimslyproject or legacy .riftproject file');if(!confirm('Replace your current song with the imported song? Save it first if needed.'))return;const loaded=data.project;if(!loaded||!loaded.arrangement||!Array.isArray(loaded.arrangement.tracks))throw Error('Invalid song structure');const ids=await restoreAssets(data.assets);for(const t of loaded.arrangement.tracks)for(const pad of t.kit||[])if(pad.sampleId!=null)pad.sampleId=ids[String(pad.sampleId)]??(nameSample(pad.sampleId)?.id??null);if(loaded.sliceSourceId!=null)loaded.sliceSourceId=ids[String(loaded.sliceSourceId)]??(nameSample(loaded.sliceSourceId)?.id??null);if(loaded.padIds)for(const k of Object.keys(loaded.padIds))loaded.padIds[k]=ids[String(loaded.padIds[k])]??(nameSample(loaded.padIds[k])?.id??null);applyProject(loaded);page('song');status('Opened '+(loaded.projectName||file.name)+' with '+Object.keys(ids).length+' audio assets')}catch(e){status('Could not open song file: '+e.message)}}
+async function importProjectFile(file){if(!file)return;try{if(file.size>195000000)throw Error('Song file exceeds 195 MB');const data=JSON.parse(await file.text());if(!['grimsly.project','riftbeat.project'].includes(data.format)||data.version!==1)throw Error('Choose a .grimslyproject or legacy .riftproject file');if(!confirm('Replace your current song with the imported song? Save it first if needed.'))return;const loaded=data.project;if(!loaded||!loaded.arrangement||!Array.isArray(loaded.arrangement.tracks))throw Error('Invalid song structure');const ids=await restoreAssets(data.assets);for(const t of loaded.arrangement.tracks)if(t.bassSampleId!=null)t.bassSampleId=ids[String(t.bassSampleId)]??(nameSample(t.bassSampleId)?.id??null);for(const t of loaded.arrangement.tracks)for(const pad of t.kit||[])if(pad.sampleId!=null)pad.sampleId=ids[String(pad.sampleId)]??(nameSample(pad.sampleId)?.id??null);if(loaded.sliceSourceId!=null)loaded.sliceSourceId=ids[String(loaded.sliceSourceId)]??(nameSample(loaded.sliceSourceId)?.id??null);if(loaded.padIds)for(const k of Object.keys(loaded.padIds))loaded.padIds[k]=ids[String(loaded.padIds[k])]??(nameSample(loaded.padIds[k])?.id??null);applyProject(loaded);page('song');status('Opened '+(loaded.projectName||file.name)+' with '+Object.keys(ids).length+' audio assets')}catch(e){status('Could not open song file: '+e.message)}}
 function fileVaultEvents(){
  $('songFileName').value=project.projectName||'My Beat';
  $('trackSaveLibrary').onclick=()=>librarySaveTrack(activeTrack()?.id);$('trackLibraryOpen').onclick=()=>{renderTrackLibrary();$('trackLibraryDialog').showModal()};$('trackSaveFile').onclick=()=>exportTrack(activeTrack()?.id);
@@ -283,7 +287,7 @@ function fileVaultEvents(){
  $('songFileOpen').onchange=async e=>{const file=e.target.files?.[0];e.target.value='';await importProjectFile(file)};
 }
 function basicEvents(){qa('.tab').forEach(b=>b.addEventListener('click',()=>page(b.dataset.page)));$('playBtn').onclick=play;$('metronomeBtn').onclick=()=>{clickOn=!clickOn;$('metronomeBtn').textContent=clickOn?'CLICK ON':'CLICK OFF'};$('bpm').onchange=e=>{project.bpm=clamp(+e.target.value||174,60,200);if(playing){stop();play()}save()};$('saveBtn').onclick=save;$('exportBtn').onclick=exportLoop;$('masterVol').oninput=e=>{project.master=+e.target.value;$('masterVolOut').textContent=project.master+'%';if(engine)engine.applyMix({...project.mix,master:project.master})};$('masterVol').onchange=save;if($('masterDrive'))$('masterDrive').oninput=e=>{const v=+e.target.value;$('masterDriveOut').textContent=v+'%';project.masterDrive=v;if(engine)engine.setMasterDrive(v)};if($('masterDrive'))$('masterDrive').onchange=save;requestAnimationFrame(updateMeters)}
-function page(id){if(id==='drums'&&activeTrack()?.family!=='drums'){const t=songTracks().find(t=>t.family==='drums');if(t)selectTrack(t.id,false)}else if(id==='bass'&&activeTrack()?.family!=='bass'){const t=songTracks().find(t=>t.family==='bass');if(t)selectTrack(t.id,false)}qa('.tab').forEach(b=>b.classList.toggle('active',b.dataset.page===id));qa('.page').forEach(s=>s.classList.toggle('active',s.id==='page-'+id));if(id==='samples'){drawWave();drawSlices()}if(id==='piano')drawRoll();if(id==='bass')drawScope();if(id==='song')drawSong();if(id==='drums')drawKitBuilder()}
+function page(id){if(id==='bass'&&!songTracks().some(t=>t.family==='bass'))bassTargetTrack();if(id==='drums'&&activeTrack()?.family!=='drums'){const t=songTracks().find(t=>t.family==='drums');if(t)selectTrack(t.id,false)}else if(id==='bass'&&activeTrack()?.family!=='bass'){const t=songTracks().find(t=>t.family==='bass');if(t)selectTrack(t.id,false)}qa('.tab').forEach(b=>b.classList.toggle('active',b.dataset.page===id));qa('.page').forEach(s=>s.classList.toggle('active',s.id==='page-'+id));if(id==='samples'){drawWave();drawSlices()}if(id==='piano')drawRoll();if(id==='bass'){setBassUI();drawScope()};if(id==='song')drawSong();if(id==='drums')drawKitBuilder()}
 // ----- Full multitrack arranger: independent per-track patterns and sound engines -----
 function newClipId(){return 'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
 function newTrackId(){return 'tr'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
@@ -613,7 +617,7 @@ async function previewRollKey(pitch,button){
   }else{
    if(tr.soundfont&&!soundfontBanks.has(tr.soundfont.id)){const bank=await loadFont(tr.soundfont.id);engine.setSoundfont(tr.id,window.GrimslySoundfont.player(bank),tr.soundfont.preset||0)}
    const patch=tr.sound||project.bass;
-   engine.synth({pitch,vel:110},when,.55,trackId,{...patch,bpm:project.bpm},{family,preset,customSound:!!tr.customSound});
+   engine.synth({pitch,vel:110},when,.55,trackId,{...patch,bpm:project.bpm},{family,preset,customSound:!!tr.customSound,bassSample:family==='bass'?nameSample(tr.bassSampleId):null});
    status('▶ '+tr.name+' · '+label+' · '+(tr.soundfont?.name||tr.wamInstrument?.name||soundName(tr)));
   }
   if(button){button.classList.remove('key-playing');void button.offsetWidth;button.classList.add('key-playing');setTimeout(()=>{if(button.isConnected)button.classList.remove('key-playing')},230)}
@@ -704,6 +708,10 @@ function drawRoll(){
    const handle=document.createElement('span');handle.className='resize';el.append(handle);tr.append(el);
    el.onpointerdown=e=>{
     e.stopPropagation();
+    if(e.pointerType==='touch' && e.button===0 && lastPianoTap?.note===n && lastPianoTap.track===activeTrack()?.id && performance.now()-lastPianoTap.at<370 && Math.hypot(e.clientX-lastPianoTap.x,e.clientY-lastPianoTap.y)<28){
+     e.preventDefault();lastPianoTap=null;const index=noteArray.indexOf(n);if(index>=0)noteArray.splice(index,1);
+     pianoSelection.delete(n);if(selectedNote===n)selectedNote=null;drawRoll();save();return;
+    }
     if(e.button!==0&&e.button!==2)return;
     if(e.button===2)e.preventDefault();
     if(e.button===2||pianoTool==='erase'){noteArray.splice(noteArray.indexOf(n),1);pianoSelection.delete(n);if(selectedNote===n)selectedNote=null;drawRoll();save();status('Note deleted');return}
@@ -715,8 +723,8 @@ function drawRoll(){
     if(el._resize){n.length=clamp(el._startLen+diff,.035,Math.max(.035,16-n.time));el.style.width=Math.min(n.length,8-n.time)/8*100+'%'}
     else{n.time=clamp(snap(el._startTime+diff,'pianoSnap'),0,7.99);updatePianoPitch(n,clamp(el._startPitch-Math.round((e.clientY-el._y)/row.getBoundingClientRect().height),minPitch,maxPitch));el.style.left=n.time/8*100+'%'}
    };
-   el.onpointerup=e=>{if(!el.hasPointerCapture(e.pointerId))return;if(rollPinchActive){n.time=el._startTime;n.length=el._startLen;updatePianoPitch(n,el._startPitch)}drawRoll();save()};
-   el.ondblclick=e=>{e.stopPropagation();/* Erase by right-click or ERASER tool, not double-click. */};
+   el.onpointerup=e=>{if(!el.hasPointerCapture(e.pointerId))return;const wasTap=e.pointerType==='touch'&&!el._resize&&!rollPinchActive&&Math.hypot(e.clientX-el._x,e.clientY-el._y)<10;if(wasTap)lastPianoTap={note:n,track:activeTrack()?.id,at:performance.now(),x:e.clientX,y:e.clientY};if(rollPinchActive){n.time=el._startTime;n.length=el._startLen;updatePianoPitch(n,el._startPitch)}drawRoll();save()};
+   el.ondblclick=e=>{e.preventDefault();e.stopPropagation();const index=noteArray.indexOf(n);if(index<0)return;noteArray.splice(index,1);pianoSelection.delete(n);if(selectedNote===n)selectedNote=null;lastPianoTap=null;drawRoll();save()};
   }
  }
  addEditorPlayhead(root);
@@ -743,8 +751,46 @@ function pianoEvents(){
 }
 function transpose(n){if(activeTrack()?.family==='drums')return status('Drum kit mode: transpose is disabled to protect sample assignments');pianoEventsForTrack().forEach(v=>v.pitch=clamp(v.pitch+n,minPitch,maxPitch));drawRoll();save()}
 // ----- Bass synthesis control panel -----
-function bassEvents(){for(const n of ['wave1','wave2','wave3','level1','level2','level3']){$(n).oninput=e=>{project.bass[n]=e.target.tagName==='SELECT'?e.target.value:+e.target.value};$(n).onchange=save}qa('#bassParams [data-param]').forEach(el=>{const k=el.dataset.param;el.oninput=()=>{project.bass[k]=+el.value;const o=q('output',el.parentElement);if(o)o.textContent=el.value};el.onchange=save});$('bassPreset').onchange=e=>{project.bass={...presets[e.target.value]};if(activeTrack()?.family==='bass')activeTrack().preset=e.target.value;setBassUI();save()};$('randomBass').onclick=()=>{for(const k of ['detune','fm','drive','cutoff','resonance'])project.bass[k]=clamp(project.bass[k]*(.7+Math.random()*.6),k==='cutoff'?60:0,k==='cutoff'?10000:k==='resonance'?18:100);setBassUI();save()};setBassUI();const board=$('bassKeyboard');for(let n=36;n<=59;n++){const key=document.createElement('button');key.textContent=pitchName(n);key.className=[1,3,6,8,10].includes(n%12)?'sharp':'';key.onpointerdown=()=>{audio();engine.synth({pitch:n,vel:100},ctx.currentTime+.01,.45,'bass',project.bass)};board.append(key)}drawScope()}
-function setBassUI(){if(activeTrack()?.family==='bass'){$('bassPreset').value=activeTrack().preset||'reese'}for(const k of ['wave1','wave2','wave3','level1','level2','level3'])$(k).value=project.bass[k];qa('#bassParams [data-param]').forEach(el=>{let value=project.bass[el.dataset.param];el.value=value;{const out=q('output',el.parentElement);if(out)out.textContent=value}});paintRanges($('page-bass'))}
+function bassTargetTrack(){
+ let tr=activeTrack();if(tr?.family==='bass')return tr;
+ tr=songTracks().find(t=>t.family==='bass');
+ if(!tr){syncActiveTrack();const id=newTrackId();tr=defaultTrack(id,'bass','grimNeuro','GRIM BASS',[]);songTracks().push(tr);project.arrangement.clips[id]=[];project.mix[id]={...defaultMix().bass};drawSong();mixer()}
+ selectTrack(tr.id,false);refreshPianoTrackOptions();return tr;
+}
+function bassSampleList(){
+ const select=$('bassSampleSelect');if(!select)return;const id=activeTrack()?.family==='bass'?activeTrack().bassSampleId:null;
+ select.replaceChildren();let blank=document.createElement('option');blank.value='';blank.textContent='OSCILLATORS ONLY';select.append(blank);
+ for(const sample of [...samples].sort((a,b)=>a.name.localeCompare(b.name))){const option=document.createElement('option');option.value=sample.id;option.textContent=sample.name.slice(0,55);select.append(option)}
+ select.value=id==null?'':String(id);
+ if(id!=null&&!nameSample(id)){blank.textContent='MISSING SAMPLE — RE-IMPORT';select.value=''}
+ const trackSelect=$('bassTrackSelect');trackSelect.replaceChildren();for(const tr of songTracks().filter(t=>t.family==='bass')){const option=document.createElement('option');option.value=tr.id;option.textContent=tr.name;trackSelect.append(option)}
+ if(activeTrack()?.family==='bass')trackSelect.value=activeTrack().id;
+}
+function bassEvents(){
+ for(const n of ['wave1','wave2','wave3','level1','level2','level3']){$(n).oninput=e=>{if(activeTrack()?.family!=='bass')bassTargetTrack();project.bass[n]=e.target.tagName==='SELECT'?e.target.value:+e.target.value};$(n).onchange=save}
+ qa('#bassParams [data-param]').forEach(el=>{const k=el.dataset.param;el.oninput=()=>{if(activeTrack()?.family!=='bass')bassTargetTrack();project.bass[k]=+el.value;const o=q('output',el.parentElement);if(o)o.textContent=el.value};el.onchange=save});
+ $('bassPreset').onchange=e=>{const tr=bassTargetTrack(),old=project.bass;project.bass={...presets[e.target.value],sampleMix:old.sampleMix??100,sampleRoot:old.sampleRoot??48,sampleLoop:old.sampleLoop??false};tr.preset=e.target.value;tr.sound={...project.bass};setBassUI();save()};
+ $('randomBass').onclick=()=>{bassTargetTrack();for(const k of ['detune','fm','drive','bite','formant','subBoost','cutoff','resonance'])project.bass[k]=clamp((project.bass[k]??(k==='cutoff'?2000:40))*(.7+Math.random()*.6),k==='cutoff'?60:0,k==='cutoff'?10000:k==='resonance'?18:100);setBassUI();save()};
+ $('bassTrackSelect').onchange=e=>{selectTrack(e.target.value,false);setBassUI()};
+ $('bassSampleSelect').onchange=e=>{const tr=bassTargetTrack();tr.bassSampleId=e.target.value===''?null:+e.target.value;project.bass.sampleMix=tr.bassSampleId==null?0:100;setBassUI();save()};
+ $('bassSampleImport').onchange=async e=>{const file=e.target.files?.[0];e.target.value='';if(!file)return;try{const result=await decodeAndAdd(file,file.name);const tr=bassTargetTrack();tr.bassSampleId=result.id;project.bass.sampleMix=100;project.bass.sampleRoot=48;project.bass.sampleLoop=false;setBassUI();save();status('Loaded bass sample: '+result.name)}catch(err){status('Bass sample: '+err.message)}};
+ $('bassSampleRemove').onclick=()=>{const tr=bassTargetTrack();tr.bassSampleId=null;project.bass.sampleMix=0;setBassUI();save()};
+ $('bassSampleRoot').onchange=e=>{project.bass.sampleRoot=+e.target.value;save()};
+ $('bassSampleMix').oninput=e=>{project.bass.sampleMix=+e.target.value;$('bassSampleMixOut').textContent=e.target.value+'%'};$('bassSampleMix').onchange=save;
+ $('bassSampleLoop').onchange=e=>{project.bass.sampleLoop=e.target.checked;save()};
+ $('bassToRoll').onclick=()=>{const tr=bassTargetTrack();selectTrack(tr.id,false);page('piano')};
+ $('bassFX').onclick=()=>{bassTargetTrack();page('mixer')};
+ setBassUI();const board=$('bassKeyboard');board.replaceChildren();for(let n=36;n<=59;n++){const key=document.createElement('button');key.textContent=pitchName(n);key.className=[1,3,6,8,10].includes(n%12)?'sharp':'';key.onpointerdown=()=>{const tr=bassTargetTrack();previewRollKey(n,key)};board.append(key)}drawScope();
+}
+function setBassUI(){
+ if(activeTrack()?.family==='bass')$('bassPreset').value=activeTrack().preset||'reese';
+ for(const k of ['wave1','wave2','wave3','level1','level2','level3'])$(k).value=project.bass[k]??presets.reese[k];
+ qa('#bassParams [data-param]').forEach(el=>{const v=project.bass[el.dataset.param]??(el.dataset.param==='cutoff'?1000:0);el.value=v;const out=q('output',el.parentElement);if(out)out.textContent=v});
+ if($('bassSampleRoot'))$('bassSampleRoot').value=String(project.bass.sampleRoot??48);
+ if($('bassSampleMix')){$('bassSampleMix').value=String(project.bass.sampleMix??100);$('bassSampleMixOut').textContent=(project.bass.sampleMix??100)+'%'}
+ if($('bassSampleLoop'))$('bassSampleLoop').checked=!!project.bass.sampleLoop;
+ bassSampleList();paintRanges($('page-bass'));
+}
 function drawScope(){const c=$('scope'),dpr=window.devicePixelRatio||1;c.width=c.clientWidth*dpr;c.height=120*dpr;const x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);x.strokeStyle='#2c354e';for(let i=1;i<5;i++){x.beginPath();x.moveTo(0,i*c.height/5);x.lineTo(c.width,i*c.height/5);x.stroke()}x.strokeStyle='#b9fc70';x.lineWidth=2*dpr;x.beginPath();for(let i=0;i<c.width;i++){const t=i/c.width*Math.PI*20;const v=.6*Math.sin(t)+.23*Math.sin(t*1.035)+.17*Math.sin(t/2);const y=c.height*.5-v*c.height*.3;if(i===0)x.moveTo(i,y);else x.lineTo(i,y)}x.stroke()}
 // ----- Kit Builder: one independent 24-pad sample map for each drum track -----
 let padPickerTrack=null,padPickerSlot=null;
@@ -796,10 +842,10 @@ async function storeSample(s){
   tr.onabort=()=>reject(tr.error||Error('Sample write aborted'));
  });
 }
-async function loadStored(){try{const d=await db();let items=await new Promise((res,rej)=>{const tx=d.transaction('samples'),rq=tx.objectStore('samples').getAll();rq.onsuccess=()=>res(rq.result);rq.onerror=()=>rej(rq.error)});for(const s of items){try{await decodeAndAdd(s.raw,s.name,s.id,false)}catch{}}}catch{}renderSamples()}
+async function loadStored(){try{const d=await db();let items=await new Promise((res,rej)=>{const tx=d.transaction('samples'),rq=tx.objectStore('samples').getAll();rq.onsuccess=()=>res(rq.result);rq.onerror=()=>rej(rq.error)});for(const s of items){try{await decodeAndAdd(s.raw,s.name,s.id,false)}catch{}}}catch{}renderSamples();bassSampleList()}
 async function decodeAndAdd(raw,name,id=null,persist=true){audio();const bytes=raw instanceof Blob?await raw.arrayBuffer():raw;const buffer=await ctx.decodeAudioData(bytes.slice(0));const assigned=id??nextSampleId++;nextSampleId=Math.max(nextSampleId,Number(assigned)+1);const s={id:assigned,name,buffer,raw:raw instanceof Blob?raw:new Blob([raw]),duration:buffer.duration};samples=samples.filter(v=>v.id!==assigned);samples.push(s);selectedSample=s.id;let samplePersisted=true;
  if(persist){try{await storeSample(s)}catch{samplePersisted=false}}
- renderSamples();if($('padPicker')?.open)renderPadChoices();drawKitBuilder();drawWave();drawSlices();
+ renderSamples();bassSampleList();if($('padPicker')?.open)renderPadChoices();drawKitBuilder();drawWave();drawSlices();
  status(samplePersisted?`Loaded ${name} · ${buffer.duration.toFixed(2)} s`:`Sample usable now, but NOT SAVED: ${name} (storage full or blocked)`);
  return s}
 async function importAudio(files){for(const f of files){try{await decodeAndAdd(f,f.name)}catch(err){status('Could not decode '+f.name+': '+err.message)}}}

@@ -45,7 +45,46 @@ class StudioAudio{
  synth(note,when,duration,track,bass,sound=null){const ctx=this.ctx,out=this.ensureBus(track)?.input;if(!out)return;
  const wam=this.wamInstruments[track];if(wam?.audioNode?.scheduleEvents){const pitch=Math.max(0,Math.min(127,Math.round(note.pitch))),vel=Math.max(1,Math.min(127,Math.round(note.vel||100)));wam.audioNode.scheduleEvents({type:'wam-midi',time:when,data:{bytes:new Uint8Array([0x90,pitch,vel])}},{type:'wam-midi',time:when+Math.max(.04,duration),data:{bytes:new Uint8Array([0x80,pitch,0])}});return []}
  const sf=this.soundfontPlayers[track];if(sf?.player){sf.player.play(ctx,out,note,when,duration,sf.program);return []}
-const m=note.pitch,vel=clamp((note.vel||100)/127,.05,1);const instrument=sound?.family||track,patch=sound?.preset||'',isBass=instrument==='bass'||track==='bass'||!!sound?.customSound,isPad=patch==='atmos'||patch==='choir'||track==='pad';let g=ctx.createGain(),f=ctx.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(isBass?clamp(bass.cutoff||2300,80,16000):isPad?2400:patch==='acidlead'?1000:4400,when);f.Q.value=isBass?bass.resonance||1:patch==='acidlead'?7:1;let att=isBass?(bass.attack||6)/1000:isPad?.08:.012,rel=isBass?(bass.release||200)/1000:isPad?.4:.14;att=Math.min(att,duration*.5);g.gain.setValueAtTime(.0001,when);g.gain.linearRampToValueAtTime(vel*(isBass?.18:instrument==='orchestra'?.16:.19),when+Math.max(att,.002));g.gain.setValueAtTime(vel*(isBass?.18:instrument==='orchestra'?.16:.19),when+Math.max(att,duration));g.gain.exponentialRampToValueAtTime(.0001,when+duration+rel);if(isBass&&(bass.drive||0)>0){const shape=ctx.createWaveShaper(),amount=clamp(bass.drive,0,100),curve=new Float32Array(2048),k=1+amount/9;for(let j=0;j<curve.length;j++){const x=2*j/(curve.length-1)-1;curve[j]=Math.tanh(k*x)/Math.tanh(k)}shape.curve=curve;shape.oversample='2x';f.connect(shape);shape.connect(g)}else f.connect(g);g.connect(out);
+if((sound?.family==='bass'||track==='bass'||!!sound?.customSound)&&window.GrimslyBass?.play)return window.GrimslyBass.play(ctx,out,note,when,duration,bass,sound?.bassSample);
+const m=note.pitch,vel=clamp((note.vel||100)/127,.05,1);const instrument=sound?.family||track,patch=sound?.preset||'',isBass=instrument==='bass'||track==='bass'||!!sound?.customSound,isPad=patch==='atmos'||patch==='choir'||track==='pad';
+ // GRIM BASS: pitch imported one-shots/multisamples straight from the piano roll.
+ // Sample playback, oscillator layers and effects all route through the same channel bus.
+ let synthBlend=1;
+ const bassSample=isBass?sound?.bassSample:null;
+ if(bassSample?.buffer){
+  const wet=clamp((bass.sampleMix??100)/100,0,1),buf=bassSample.buffer;
+  if(wet>0){
+   const src=ctx.createBufferSource(),sg=ctx.createGain(),d=Math.max(.035,duration);
+   src.buffer=buf;src.playbackRate.value=clamp(Math.pow(2,(m-(bass.sampleRoot??48))/12),.125,8);
+   src.loop=!!bass.sampleLoop && buf.duration>.025;
+   const end=when+d;
+   sg.gain.setValueAtTime(.0001,when);
+   sg.gain.linearRampToValueAtTime(vel*wet*.85,when+.004);
+   sg.gain.setValueAtTime(vel*wet*.85,Math.max(when+.004,end-.015));
+   sg.gain.linearRampToValueAtTime(.0001,end);
+   src.connect(sg);sg.connect(out);src.start(when);src.stop(end+.008);
+   if(wet>=.999)return [src];
+  }
+  synthBlend=1-wet;
+ }
+ let g=ctx.createGain(),f=ctx.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(isBass?clamp(bass.cutoff||2300,80,16000):isPad?2400:patch==='acidlead'?1000:4400,when);f.Q.value=isBass?bass.resonance||1:patch==='acidlead'?7:1;let att=isBass?(bass.attack||6)/1000:isPad?.08:.012,rel=isBass?(bass.release||200)/1000:isPad?.4:.14;att=Math.min(att,duration*.5);g.gain.setValueAtTime(.0001,when);g.gain.linearRampToValueAtTime(vel*(isBass?.18:instrument==='orchestra'?.16:.19),when+Math.max(att,.002));g.gain.setValueAtTime(vel*(isBass?.18:instrument==='orchestra'?.16:.19),when+Math.max(att,duration));g.gain.exponentialRampToValueAtTime(.0001,when+duration+rel);let output=g;
+ if(isBass&&(bass.drive||0)>0){const shape=ctx.createWaveShaper(),amount=clamp(bass.drive,0,100),curve=new Float32Array(2048),k=1+amount/9;for(let j=0;j<curve.length;j++){const x=2*j/(curve.length-1)-1;curve[j]=Math.tanh(k*x)/Math.tanh(k)}shape.curve=curve;shape.oversample='2x';f.connect(shape);shape.connect(g)}else f.connect(g);
+ if(isBass&&(bass.bite||0)>0){
+  const bite=ctx.createWaveShaper(),tone=ctx.createBiquadFilter(),curve=new Float32Array(2048),k=1+clamp(bass.bite,0,100)/7;
+  for(let i=0;i<curve.length;i++){const x=i*2/(curve.length-1)-1;curve[i]=Math.tanh(k*x)/Math.tanh(k)}
+  bite.curve=curve;bite.oversample='2x';tone.type='peaking';tone.frequency.value=180+clamp(bass.formant??40,0,100)*19;
+  tone.Q.value=clamp(2+(bass.formant??40)/25,2,8);tone.gain.value=clamp(bass.bite*.18,0,18);
+  output.connect(bite);bite.connect(tone);output=tone;
+ }
+ if(synthBlend!==1){const trim=ctx.createGain();trim.gain.value=synthBlend;output.connect(trim);trim.connect(out)}else output.connect(out);
+ if(isBass&&(bass.subBoost||0)>0){
+  const sub=ctx.createOscillator(),subGain=ctx.createGain();sub.type='sine';sub.frequency.value=midiHz(m-12);
+  const amount=clamp(bass.subBoost,0,100)/100*vel*.14*synthBlend;
+  subGain.gain.setValueAtTime(.0001,when);subGain.gain.linearRampToValueAtTime(Math.max(.0001,amount),when+.008);
+  subGain.gain.setValueAtTime(Math.max(.0001,amount),when+Math.max(.01,duration));
+  subGain.gain.exponentialRampToValueAtTime(.0001,when+duration+Math.max(.04,(bass.release||160)/1000));
+  sub.connect(subGain);subGain.connect(out);sub.start(when);sub.stop(when+duration+Math.max(.04,(bass.release||160)/1000)+.02);
+ }
  if(isBass&&bass.wobbleRate>0&&bass.wobbleDepth>0){const lfo=ctx.createOscillator(),depth=ctx.createGain();lfo.type='sine';lfo.frequency.value=1/(bass.wobbleRate*60/(bass.bpm||174));depth.gain.value=(bass.cutoff||2300)*clamp(bass.wobbleDepth/100,0,.9);lfo.connect(depth);depth.connect(f.frequency);lfo.start(when);lfo.stop(when+duration+rel+.015)}let oscs=[];let specs=isBass?[[bass.wave1||'sawtooth',bass.level1??60,0,0],[bass.wave2||'sawtooth',bass.level2??48,bass.detune||12,0],[bass.wave3||'sine',bass.level3??80,0,-12]]:
  patch==='supersaw'?[['sawtooth',60,-10,0],['sawtooth',60,11,0],['sawtooth',38,0,0]]:
  patch==='pluck'?[['square',65,0,0],['triangle',30,5,0]]:
@@ -70,7 +109,7 @@ specs.forEach(([wave,amp,detune,oct])=>{if(amp<=0)return;const o=ctx.createOscil
     const at=when+(t-beatOrigin)*bp;
     if(tr.family==='drums')this.drum(ev,at,data.padSamplesByTrack?.[tr.id]||kit,tr.id,tr.preset);
     else if(tr.family==='sampler')this.slice(ev,at,data.sliceSample,data.slices,tr.id);
-    else this.synth(ev,at,ev.length*bp,tr.id,{...(tr.sound||data.bass),bpm:data.bpm},{family:tr.family,preset:tr.preset,customSound:!!tr.customSound});
+    else this.synth(ev,at,ev.length*bp,tr.id,{...(tr.sound||data.bass),bpm:data.bpm},{family:tr.family,preset:tr.preset,customSound:!!tr.customSound,bassSample:data.bassSamplesByTrack?.[tr.id]});
    }
   }
  }
@@ -99,7 +138,7 @@ specs.forEach(([wave,amp,detune,oct])=>{if(amp<=0)return;const o=ctx.createOscil
       const at=when+(time-beatOrigin)*bp;
       if(tr.family==='drums')this.drum(ev,at,data.padSamplesByTrack?.[id]||data.padSamples||{},id,tr.preset);
       else if(tr.family==='sampler')this.slice(ev,at,data.sliceSample,data.slices,id);
-      else this.synth(ev,at,Math.max(.035,Math.min(ev.length||.25,relativeEnd-beat,loopBeats-beat))*bp,id,{...(tr.sound||data.bass),bpm:data.bpm},{family:tr.family,preset:tr.preset,customSound:!!tr.customSound});
+      else this.synth(ev,at,Math.max(.035,Math.min(ev.length||.25,relativeEnd-beat,loopBeats-beat))*bp,id,{...(tr.sound||data.bass),bpm:data.bpm},{family:tr.family,preset:tr.preset,customSound:!!tr.customSound,bassSample:data.bassSamplesByTrack?.[tr.id]});
      }
     }
    }
