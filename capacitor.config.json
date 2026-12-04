@@ -1,6 +1,6 @@
 {
-  "appId": "com.grimsly.pocketstudio.beta",
-  "appName": "Grimsly Beta",
+  "appId": "com.grimsly.pocketstudio.acid",
+  "appName": "Grimsly Acid Beta",
   "webDir": "www",
   "android": {
     "backgroundColor": "#141d22"
