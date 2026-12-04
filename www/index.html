@@ -14,7 +14,7 @@
 <body>
 <div id="app">
 <header class="topbar">
-<div class="brand"><div class="brandicon">G<span>✦</span></div><div><strong>GRIMSLY</strong><small>v2.3 ACID ENGINE</small></div></div>
+<div class="brand"><div class="brandicon">G<span>✦</span></div><div><strong>GRIMSLY</strong><small>v2.4 SAMPLER / ACID</small></div></div>
 <div class="header-actions"><button class="iconbutton new-track-action" id="newTrackBtn" type="button" title="Start a new blank project">＋ NEW TRACK</button><button class="iconbutton" id="saveBtn" title="Save project">▣ SAVE</button></div>
 </header>
 <div class="transport">
@@ -205,6 +205,7 @@
 <div class="sectionhead"><div><h1>Sample vault</h1></div></div>
 <div class="panel library-catalog"><h3>FREE &amp; OPEN SOUND SOURCES </h3><div class="catalog-grid"><a href="https://freepats.zenvoid.org/Synthesizer/synth-bass.html" rel="noopener" target="_blank">◉ SYNTH BASS · Lately Bass / Synth Bass 1</a><a href="https://freepats.zenvoid.org/Synthesizer/synth-lead.html" rel="noopener" target="_blank">◈ LEADS · Square / Fifths / Calliope</a><a href="https://freepats.zenvoid.org/Synthesizer/synth-strings.html" rel="noopener" target="_blank">♬ STRING SYNTH · Ensembles</a><a href="https://freepats.zenvoid.org/Synthesizer/synth-pad.html" rel="noopener" target="_blank">✧ PADS · Choir / Sweep</a><a href="https://freepats.zenvoid.org/Percussion/electric-percussion.html" rel="noopener" target="_blank">▦ ELECTRONIC DRUMS · CC0</a></div></div>
 <div class="panel"><div class="controls"><label class="filebtn">＋ IMPORT AUDIO<input accept="audio/*,.wav,.mp3,.ogg,.flac,.m4a" id="sampleFiles" multiple="" type="file"/></label><label class="filebtn">＋ IMPORT ZIP BANK<input accept=".zip,application/zip" id="sampleZip" type="file"/></label><button id="recordBtn">● RECORD MIC</button><button disabled="" id="stopRecordBtn">■ STOP</button></div></div>
+<div class="panel sample-vault-panel"><div class="controls compact sample-browser-controls"><button class="sample-group active" id="sampleShots" type="button">ONE-SHOTS</button><button class="sample-group" id="sampleLoops" type="button">LOOPS</button><label>Category <select id="sampleCategory"><option value="All">ALL TYPES</option></select></label><label>Search <input id="sampleSearch" placeholder="Find sample" type="search" autocomplete="off"/></label></div></div>
 <div class="panel"><div class="controls"><label>Assign selected sample to <select id="samplePad"><option value="kick">Kick</option><option value="snare">Snare</option><option value="hat">Closed hat</option><option value="ohat">Open hat</option><option value="clap">Clap</option></select></label><button class="primary" id="assignPad">ASSIGN TO PAD</button><button class="ghost" id="restorePad">ORIGINAL SOUND</button></div><div class="sample-list" id="sampleList"><p class="muted">No samples imported yet.</p></div></div>
 <div class="panel slicer-panel" id="slicerPanel"><div class="sectionhead"><div><h2>Break Slicer</h2></div></div>
 <div class="controls compact"><label>Detection <input id="sliceSensitivity" max="95" min="10" type="range" value="55"><output id="sliceSensitivityVal">55%</output></input></label><label>Max slices <select id="sliceCount"><option value="8">8</option><option value="12">12</option><option selected="" value="16">16</option><option value="24">24</option></select></label><button class="primary" id="detectSlices">AUTO SLICE</button><button id="sliceEqual">EVEN CUTS</button><button class="ghost" id="sliceClear">CLEAR MARKERS</button></div>
@@ -252,7 +253,7 @@
 <dialog id="wamDialog" class="plugin-gui-dialog"><div class="plugin-row"><h2>WAM PLUGIN</h2><button id="wamCloseUI" type="button">CLOSE</button></div><div id="wamGuiRoot"></div></dialog>
 <script src="plugin-rack.js"></script><script src="soundfont.js"></script><script src="wam-host.js"></script>
 <script src="grim-bass.js"></script>
-<script src="audio.js"></script><script src="groove-generator.js"></script><script src="app.js"></script>
+<script src="sample-tools.js"></script><script src="audio.js"></script><script src="groove-generator.js"></script><script src="app.js"></script>
 </body>
 </html>
 

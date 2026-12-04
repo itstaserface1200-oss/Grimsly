@@ -374,3 +374,21 @@ footer{border-top:1px solid #3b494f;letter-spacing:.12em;padding:16px 18px 30px;
 .note.bass-accent{border-top:3px solid #ffc76f}
 .note.bass-slide{border-bottom:3px solid #7be5e1}
 @media(max-width:650px){.grim-acid-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
+
+/* Sample vault: separate hits and loops, hardware-style compact sample browser. */
+.sample-vault-panel{padding:9px 10px}
+.sample-browser-controls{align-items:center!important;gap:6px!important}
+.sample-browser-controls label{flex:1 1 110px!important;font-size:9px}
+.sample-browser-controls select,.sample-browser-controls input{width:100%;min-width:0}
+.sample-group{flex:none!important;border-radius:4px!important;background:#172329!important;border:1px solid #496166!important;color:#c3d6d7!important;padding:10px 9px!important;font-size:10px!important}
+.sample-group.active{background:#453522!important;border-color:#ffc77d!important;color:#ffe0a1!important}
+.sample-list{display:flex!important;flex-direction:column!important;gap:3px!important;max-height:350px;overflow-y:auto!important;margin-top:8px!important}
+.sample-category-heading{font-size:10px;letter-spacing:.08em;color:#e8c08b;background:#202a30;padding:6px 8px;position:sticky;top:0;z-index:1}
+.sample-browser-row{display:flex;gap:4px;align-items:center;min-width:0;background:#19262d;border:1px solid #3e5458;padding:4px;border-radius:4px}
+.sample-browser-row.selected{border-color:#f0c282;background:#30362b}
+.sample-browser-name{min-width:0;flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:7px 5px;border:0;background:transparent;font-size:11px;color:#e9eeea}
+.sample-browser-length{color:#9ebcbd;font-size:9px;white-space:nowrap}
+.sample-browser-small,.sample-browser-slice{flex:none;min-width:34px;padding:8px 6px;border-radius:3px;font-size:10px}
+.sample-browser-slice{border-color:#d4aa72;background:#503b28;color:#f8dfb3}
+.sample-browser-type{width:64px!important;flex:none;padding:7px 3px!important;font-size:10px;border-radius:3px!important}
+.sample-empty{margin:10px;color:#92a8ab;font-size:11px}
